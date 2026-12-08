@@ -2,7 +2,7 @@
 title: "Text to Speech (TTS)"
 date: 2026-11-19
 lastmod: 2026-11-21
-description: "Listen to any text read aloud by your browser's built-in voices, with adjustable rate. Free local tool — nothing is uploaded."
+description: "Listen to any text read aloud by your browser or OS voices, with adjustable rate. No account needed; some cloud voices send text to the vendor."
 tags: [text to speech, tts online, read text aloud, speech synthesis, text reader]
 categories: ["Tools"]
 draft: false
@@ -18,9 +18,10 @@ faq:
   - q: "Why is the voice list empty?"
     a: "Voices load asynchronously. Wait a moment or reload; some browsers populate the list only after the first interaction."
 related: [audio-recorder, audio-speed, audio-waveform, video-extract-audio]
+badge: Voiced by your browser or OS — some cloud voices may send text to the vendor
 ---
 
-Paste any text and hear it read aloud with your browser's built-in voices — pick the voice and language, adjust the rate. Works offline, uploads nothing, and needs no account.
+Paste any text and hear it read aloud with your browser's built-in voices — pick the voice and language, adjust the rate. Works without an account, and the page itself uploads nothing; note that some platform voices are cloud-backed.
 
 <!--more-->
 

@@ -18,6 +18,7 @@ faq:
   - q: "提示词会存到服务器吗？"
     a: "不会。本站没有后端，提示词只存在于页面中，请求直接发往服务商。"
 related: [ai-token-cost-calculator, text-similarity, json-formatter, text-diff]
+badge: 请求直接发往你填写的 API——本站没有后端
 ---
 
 写两个提示词，把工具指向任意 OpenAI 兼容 API，并排运行两者——对比输出、token 用量和延迟。请求**从你的浏览器直连你的 API 服务商**；本站没有后端，永远看不到你的 key 和提示词。

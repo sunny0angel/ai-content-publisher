@@ -34,9 +34,9 @@
 var root=document.querySelector('.afw-pcmp');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{dpi:'Render resolution',q:'JPEG quality (%)',hint:'Pages are re-rendered as images, so text becomes non-selectable — ideal for scans and image-heavy decks. Check the result before replacing the original.',go:'Compress and download',pick:'Select a PDF first',busy:'Compressing…',done:'done',smaller:'smaller',bigger:'This PDF is already efficient — the rebuilt file is not smaller, but it was downloaded anyway.',load:'PDF engine failed to load — please refresh',bad:'Could not read this PDF. If it is password-protected, remove the password first.',from:'before',to:'after'},
- ja:{dpi:'描画解像度',q:'JPEG画質（%）',hint:'ページを画像として再描画するため、文字は選択不可になります——スキャンや画像中心の資料に最適。置き換え前に結果を確認してください。',go:'圧縮してダウンロード',pick:'先にPDFを選択してください',busy:'圧縮中…',done:'完了',smaller:'削減',bigger:'このPDFはすでに効率的です——再構築しても小さくなりませんが、ダウンロードは実行しました。',load:'PDFエンジンの読み込みに失敗——再読み込みしてください',bad:'このPDFを読み込めません。パスワード保護の場合は先に解除してください。',from:'前',to:'後'},
- zh:{dpi:'渲染分辨率',q:'JPEG 质量（%）',hint:'页面会被重新渲染为图片，文字将无法选中——适合扫描件和图片型文档。替换原文件前请先检查结果。',go:'压缩并下载',pick:'请先选择 PDF',busy:'压缩中…',done:'完成',smaller:'更小',bigger:'该 PDF 已经很精简——重建后并未变小，但仍已下载。',load:'PDF 引擎加载失败——请刷新页面',bad:'无法读取该 PDF。若有密码保护，请先移除密码。',from:'压缩前',to:'压缩后'}
+ en:{dpi:'Render resolution',q:'JPEG quality (%)',hint:'Pages are re-rendered as images, so text becomes non-selectable — ideal for scans and image-heavy decks. Check the result before replacing the original.',go:'Compress and download',pick:'Select a PDF first',busy:'Compressing…',done:'done',smaller:'smaller',bigger:'No size reduction at these settings — nothing was downloaded. Lower the resolution or quality and try again.',load:'PDF engine failed to load — please refresh',bad:'Could not read this PDF. If it is password-protected, remove the password first.',from:'before',to:'after'},
+ ja:{dpi:'描画解像度',q:'JPEG画質（%）',hint:'ページを画像として再描画するため、文字は選択不可になります——スキャンや画像中心の資料に最適。置き換え前に結果を確認してください。',go:'圧縮してダウンロード',pick:'先にPDFを選択してください',busy:'圧縮中…',done:'完了',smaller:'削減',bigger:'この設定では小さくなりません——ダウンロードは行っていません。解像度か品質を下げて再試行してください。',load:'PDFエンジンの読み込みに失敗——再読み込みしてください',bad:'このPDFを読み込めません。パスワード保護の場合は先に解除してください。',from:'前',to:'後'},
+ zh:{dpi:'渲染分辨率',q:'JPEG 质量（%）',hint:'页面会被重新渲染为图片，文字将无法选中——适合扫描件和图片型文档。替换原文件前请先检查结果。',go:'压缩并下载',pick:'请先选择 PDF',busy:'压缩中…',done:'完成',smaller:'更小',bigger:'当前设置下没有变小——未执行下载。请降低分辨率或质量后重试。',load:'PDF 引擎加载失败——请刷新页面',bad:'无法读取该 PDF。若有密码保护，请先移除密码。',from:'压缩前',to:'压缩后'}
 }[L]||I.en;
 document.querySelector('.afw-pcmp .lbl-dpi').textContent=I.dpi;
 document.querySelector('.afw-pcmp .lbl-q').textContent=I.q;
@@ -71,14 +71,14 @@ document.getElementById('afwPcmpGo').addEventListener('click',function(){
       }
       var bytes=await out.save();
       var newSize=bytes.byteLength,oldSize=file.files[0].size;
-      var blob2=new Blob([bytes],{type:'application/pdf'});
-      var a=document.createElement('a');
-      a.href=URL.createObjectURL(blob2);a.download='compressed.pdf';a.click();
       var pct=oldSize?Math.round((1-newSize/oldSize)*100):0;
       if(newSize<oldSize){
+        var blob2=new Blob([bytes],{type:'application/pdf'});
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob2);a.download='compressed.pdf';a.click();
         show(fmt(oldSize)+' → '+fmt(newSize)+' ('+pct+'% '+I.smaller+') — '+I.done,true);
       }else{
-        show(I.from+' '+fmt(oldSize)+' · '+I.to+' '+fmt(newSize)+'. '+I.bigger,true);
+        show(I.from+' '+fmt(oldSize)+' · '+I.to+' '+fmt(newSize)+'. '+I.bigger,false);
       }
     }catch(e){show(I.bad+' ('+e.message+')',false);}
   });

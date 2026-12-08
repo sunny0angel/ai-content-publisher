@@ -23,9 +23,12 @@
 var root=document.querySelector('.afw-pdel');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{mode:'Pages to delete (e.g. "2, 4-6"; 1-based)',go:'Delete pages and download',pick:'Select a PDF and page range',done:'Pages deleted — download started'},
- ja:{mode:'削除するページ（例: "2, 4-6"、1始まり）',go:'ページを削除してダウンロード',pick:'PDFとページ範囲を指定してください',done:'ページ削除完了——ダウンロード開始'},
- zh:{mode:'要删除的页（如 "2, 4-6"，从 1 起）',go:'删除页面并下载',pick:'请选择 PDF 并填写页码范围',done:'页面已删除——开始下载'}
+ en:{mode:'Pages to delete (e.g. "2, 4-6"; 1-based)',go:'Delete pages and download',pick:'Select a PDF and page range',done:'Pages deleted — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{mode:'削除するページ（例: "2, 4-6"、1始まり）',go:'ページを削除してダウンロード',pick:'PDFとページ範囲を指定してください',done:'ページ削除完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{mode:'要删除的页（如 "2, 4-6"，从 1 起）',go:'删除页面并下载',pick:'请选择 PDF 并填写页码范围',done:'页面已删除——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-pdel .lbl-mode').textContent=I.mode;
 document.getElementById('afwPdGo').textContent=I.go;

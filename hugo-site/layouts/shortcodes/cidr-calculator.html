@@ -43,9 +43,8 @@ document.getElementById('afwCidrCalc').addEventListener('click',function(){
   var o=[+m[1],+m[2],+m[3],+m[4]],p=+m[5];
   if(o.some(function(x){return x>255;})||p>32){showErr(I.err);return;}
   var ip=BigInt(o[0])*2n**24n+BigInt(o[1])*2n**16n+BigInt(o[2])*2n**8n+BigInt(o[3]);
-  var mask=p===0?0n:((1n<<32n)-1n)^((1n<<(32n-p))-1n);
-  var net=ip&mask,br=net|((1n<<(32n-p))-1n);
-  var total=2n**(32n-p);
+  var pb=BigInt(p),mask=p===0?0n:((1n<<32n)-1n)^((1n<<(32n-pb))-1n);
+  var net=ip&mask,total=1n<<(32n-pb),br=net|(total-1n);
   var first=p>=31?net:net+1n,last=p>=31?br:br-1n;
   var cls=o[0]<128?'A':(o[0]<192?'B':(o[0]<224?'C':(o[0]<240?'D':'E')));
   var html='<div class=row><span>'+I.network+'</span><b>'+dots(net)+'</b></div>'
@@ -59,7 +58,7 @@ document.getElementById('afwCidrCalc').addEventListener('click',function(){
     +'<div class=row><span>'+I.class+'</span><b>'+cls+'</b></div>';
   var sub=Math.min(p+3,32);
   if(sub>p){
-    var count=2n**(sub-p),size=total/count,names=[];
+    var count=1n<<(BigInt(sub)-pb),size=total/count,names=[];
     for(var i=0n;i<count;i++)names.push(dots(net+i*size)+'/'+sub);
     html+='<div class=row><span>'+I.subnets+'（'+count+'）</span></div><table><tr><th>#</th><th>CIDR</th><th>'+I.hosts+'</th></tr>';
     for(var j=0;j<names.length&&j<16;j++)html+='<tr><td>'+(j+1)+'</td><td>'+names[j]+'</td><td>'+size+'</td></tr>';

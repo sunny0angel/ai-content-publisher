@@ -18,6 +18,7 @@ faq:
   - q: "Are my prompts stored on a server?"
     a: "No. There is no backend; prompts exist in the page and requests go directly to your provider."
 related: [ai-token-cost-calculator, text-similarity, json-formatter, text-diff]
+badge: Requests go straight to your API provider — this site has no backend
 ---
 
 Write two prompts, point the tool at any OpenAI-compatible API, and run both side by side — comparing the outputs, token usage, and latency. Requests go **directly from your browser to your API provider**; this site has no backend and never sees your key or your prompts.

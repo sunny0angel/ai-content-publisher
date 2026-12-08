@@ -34,4 +34,4 @@ PDF.js renders each page to a canvas; the JPEG is embedded into a new PDF at the
 
 - 110 DPI at 65% quality usually cuts scans by 50–80%
 - 72 DPI for email previews; 150 DPI when text must stay readable
-- If the rebuilt file is larger, the original was already efficiently encoded
+- If the rebuilt file would be larger, nothing is downloaded — lower the DPI or quality and try again

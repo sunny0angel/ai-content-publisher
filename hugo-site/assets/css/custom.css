@@ -416,3 +416,12 @@
 [data-bs-theme="dark"] .tool-related-card { background: #1e293b; border-color: #334155; }
 [data-bs-theme="dark"] .tool-faq-answer { color: #cbd5e1; }
 [data-bs-theme="dark"] .tool-badge { background: #064e3b; color: #6ee7b7; }
+
+.tool-badge--note {
+  background: #fffbeb;
+  color: #92400e;
+}
+[data-bs-theme="dark"] .tool-badge--note {
+  background: #3b2f14;
+  color: #fcd34d;
+}

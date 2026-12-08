@@ -23,9 +23,12 @@
 var root=document.querySelector('.afw-preo');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{mode:'New page order (1-based, e.g. "3, 1, 2")',go:'Reorder and download',pick:'Select a PDF and enter the new order',done:'Reordered — download started'},
- ja:{mode:'新しいページ順（1始まり、例: "3, 1, 2"）',go:'並べ替えてダウンロード',pick:'PDFと新しい順序を入力してください',done:'並べ替え完了——ダウンロード開始'},
- zh:{mode:'新页面顺序（从 1 起，如 "3, 1, 2"）',go:'重排并下载',pick:'请选择 PDF 并填写新顺序',done:'已重排——开始下载'}
+ en:{mode:'New page order (1-based, e.g. "3, 1, 2")',go:'Reorder and download',pick:'Select a PDF and enter the new order',done:'Reordered — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{mode:'新しいページ順（1始まり、例: "3, 1, 2"）',go:'並べ替えてダウンロード',pick:'PDFと新しい順序を入力してください',done:'並べ替え完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{mode:'新页面顺序（从 1 起，如 "3, 1, 2"）',go:'重排并下载',pick:'请选择 PDF 并填写新顺序',done:'已重排——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-preo .lbl-mode').textContent=I.mode;
 document.getElementById('afwPreoGo').textContent=I.go;

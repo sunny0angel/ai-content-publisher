@@ -28,9 +28,12 @@
 var root=document.querySelector('.afw-pres');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{mode:'Resize all pages to',go:'Resize and download',pick:'Select a PDF first',done:'Resized — download started'},
- ja:{mode:'全ページのサイズを変更',go:'サイズ変更してダウンロード',pick:'先にPDFを選択してください',done:'サイズ変更完了——ダウンロード開始'},
- zh:{mode:'调整全部页面尺寸为',go:'调整并下载',pick:'请先选择 PDF',done:'已调整——开始下载'}
+ en:{mode:'Resize all pages to',go:'Resize and download',pick:'Select a PDF first',done:'Resized — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{mode:'全ページのサイズを変更',go:'サイズ変更してダウンロード',pick:'先にPDFを選択してください',done:'サイズ変更完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{mode:'调整全部页面尺寸为',go:'调整并下载',pick:'请先选择 PDF',done:'已调整——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-pres .lbl-mode').textContent=I.mode;
 document.getElementById('afwPresGo').textContent=I.go;

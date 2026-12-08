@@ -19,9 +19,12 @@
 var root=document.querySelector('.afw-prev');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{go:'Reverse page order',pick:'Select a PDF first',done:'Reversed — download started'},
- ja:{go:'ページ順を反転',pick:'先にPDFを選択してください',done:'反転完了——ダウンロード開始'},
- zh:{go:'反转页面顺序',pick:'请先选择 PDF',done:'已反转——开始下载'}
+ en:{go:'Reverse page order',pick:'Select a PDF first',done:'Reversed — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{go:'ページ順を反転',pick:'先にPDFを選択してください',done:'反転完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{go:'反转页面顺序',pick:'请先选择 PDF',done:'已反转——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.getElementById('afwPrevGo').textContent=I.go;
 var file=document.getElementById('afwPrevFile'),msg=document.getElementById('afwPrevMsg');

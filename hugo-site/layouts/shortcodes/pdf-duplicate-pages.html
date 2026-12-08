@@ -23,9 +23,12 @@
 var root=document.querySelector('.afw-pdup');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{mode:'Copy the whole document N times',go:'Duplicate and download',pick:'Select a PDF first',done:'Duplicated — download started'},
- ja:{mode:'文書全体をN回コピー',go:'複製してダウンロード',pick:'先にPDFを選択してください',done:'複製完了——ダウンロード開始'},
- zh:{mode:'把整个文档复制 N 次',go:'复制并下载',pick:'请先选择 PDF',done:'已复制——开始下载'}
+ en:{mode:'Copy the whole document N times',go:'Duplicate and download',pick:'Select a PDF first',done:'Duplicated — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{mode:'文書全体をN回コピー',go:'複製してダウンロード',pick:'先にPDFを選択してください',done:'複製完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{mode:'把整个文档复制 N 次',go:'复制并下载',pick:'请先选择 PDF',done:'已复制——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-pdup .lbl-mode').textContent=I.mode;
 document.getElementById('afwPdupGo').textContent=I.go;

@@ -27,9 +27,12 @@
 var root=document.querySelector('.afw-pblank');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{count:'Number of blank pages',size:'Page size',go:'Generate blank PDF',done:'Created — download started'},
- ja:{count:'空白ページ数',size:'ページサイズ',go:'空白PDFを生成',done:'作成完了——ダウンロード開始'},
- zh:{count:'空白页数量',size:'页面尺寸',go:'生成空白 PDF',done:'已生成——开始下载'}
+ en:{count:'Number of blank pages',size:'Page size',go:'Generate blank PDF',done:'Created — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{count:'空白ページ数',size:'ページサイズ',go:'空白PDFを生成',done:'作成完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{count:'空白页数量',size:'页面尺寸',go:'生成空白 PDF',done:'已生成——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-pblank .lbl-count').textContent=I.count;
 document.querySelector('.afw-pblank .lbl-size').textContent=I.size;

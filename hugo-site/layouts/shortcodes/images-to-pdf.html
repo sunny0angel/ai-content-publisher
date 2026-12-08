@@ -29,9 +29,12 @@
 var root=document.querySelector('.afw-i2p');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{mode:'Page size',go:'Images to PDF',pick:'Select at least 1 image',done:'images added — download started',list:'Selected:'},
- ja:{mode:'ページサイズ',go:'画像をPDFに',pick:'画像を1つ以上選択してください',done:'枚の画像を追加——ダウンロード開始',list:'選択中:'},
- zh:{mode:'页面尺寸',go:'图片转 PDF',pick:'请至少选择 1 张图片',done:'张图片已加入——开始下载',list:'已选:'}
+ en:{mode:'Page size',go:'Images to PDF',pick:'Select at least 1 image',done:'images added — download started',list:'Selected:',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{mode:'ページサイズ',go:'画像をPDFに',pick:'画像を1つ以上選択してください',done:'枚の画像を追加——ダウンロード開始',list:'選択中:',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{mode:'页面尺寸',go:'图片转 PDF',pick:'请至少选择 1 张图片',done:'张图片已加入——开始下载',list:'已选:',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-i2p .lbl-mode').textContent=I.mode;
 document.getElementById('afwI2pGo').textContent=I.go;

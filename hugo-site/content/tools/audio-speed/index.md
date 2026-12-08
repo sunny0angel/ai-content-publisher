@@ -1,8 +1,8 @@
 ---
-title: "Audio Speed & Pitch Player"
+title: "Audio Speed Player (0.5x–2x)"
 date: 2026-11-19
 lastmod: 2026-11-21
-description: "Play any audio file at 0.5x to 2x speed with live pitch adjustment via Web Audio. Free local tool for language learning and review."
+description: "Play any audio file at 0.5x to 2x speed, live. The browser keeps the pitch steady, so speech stays clear at slow speeds. Free local tool for language learning and review."
 tags: [audio speed changer, slow down audio, speed up audio, audio playback speed, language learning tool]
 categories: ["Tools"]
 draft: false
@@ -20,7 +20,7 @@ faq:
 related: [audio-waveform, audio-recorder, text-to-speech, video-extract-audio]
 ---
 
-Load any audio file and change its playback speed from 0.5x to 2x live — ideal for language learning (slow down to catch every word) or reviewing recordings fast. Runs entirely in your browser via the Web Audio API.
+Load any audio file and change its playback speed from 0.5x to 2x live — ideal for language learning (slow down to catch every word) or reviewing recordings fast. The browser keeps the pitch steady, so speech stays intelligible. Runs entirely in your browser.
 
 <!--more-->
 
@@ -28,4 +28,4 @@ Load any audio file and change its playback speed from 0.5x to 2x live — ideal
 
 ## How it works
 
-Playback speed uses the media element's `playbackRate`; the pitch slider routes audio through a Web Audio graph. Note the browser changes pitch with speed by default — the pitch slider lets you nudge it further. Pair with the [audio waveform viewer](/tools/audio-waveform/) to see what you are hearing.
+Playback speed uses the media element's `playbackRate`, and modern browsers preserve pitch when the rate changes. There is no pitch slider: speed is the only control, which keeps the interface simple and the audio natural. Pair with the [audio waveform viewer](/tools/audio-waveform/) to see what you are hearing.

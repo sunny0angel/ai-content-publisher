@@ -21,9 +21,12 @@
 var root=document.querySelector('.afw-pmerge');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{go:'Merge PDFs (in selection order)',pick:'Select at least 2 PDF files',done:'merged files — download started',list:'Selected files:'},
- ja:{go:'PDFを結合（選択順）',pick:'PDFを2つ以上選択してください',done:'件のファイルを結合——ダウンロード開始',list:'選択中のファイル:'},
- zh:{go:'合并 PDF（按选择顺序）',pick:'请至少选择 2 个 PDF 文件',done:'个文件已合并——开始下载',list:'已选文件:'}
+ en:{go:'Merge PDFs (in selection order)',pick:'Select at least 2 PDF files',done:'merged files — download started',list:'Selected files:',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{go:'PDFを結合（選択順）',pick:'PDFを2つ以上選択してください',done:'件のファイルを結合——ダウンロード開始',list:'選択中のファイル:',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{go:'合并 PDF（按选择顺序）',pick:'请至少选择 2 个 PDF 文件',done:'个文件已合并——开始下载',list:'已选文件:',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.getElementById('afwPmGo').textContent=I.go;
 var file=document.getElementById('afwPmFile'),msg=document.getElementById('afwPmMsg'),list=document.getElementById('afwPmList');

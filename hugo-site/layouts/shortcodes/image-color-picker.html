@@ -28,9 +28,9 @@ document.getElementById('afwIcpLabel').textContent=I.picked;
 document.getElementById('afwIcpPalLabel').textContent=I.palette;
 var file=document.getElementById('afwIcpFile'),img=document.getElementById('afwIcpImg'),sw=document.getElementById('afwIcpSw');
 var src=null;
-file.addEventListener('change',function(){if(!file.files[0])return;var fr=new FileReader();fr.onload=function(e){src=e.target.result;img.src=src;buildPalette();};fr.readAsDataURL(file.files[0]);});
+file.addEventListener('change',function(){if(!file.files[0])return;var fr=new FileReader();fr.onload=function(e){src=e.target.result;img.onload=function(){buildPalette();img.onload=null;};img.src=src;};fr.readAsDataURL(file.files[0]);});
 img.addEventListener('click',function(e){
-  if(!src)return;
+  if(!src||!img.naturalWidth)return;
   var rect=img.getBoundingClientRect();
   var px=(e.clientX-rect.left)*(img.naturalWidth/rect.width);
   var py=(e.clientY-rect.top)*(img.naturalHeight/rect.height);
@@ -42,6 +42,7 @@ img.addEventListener('click',function(e){
   navigator.clipboard&&navigator.clipboard.writeText(hex);
 });
 function buildPalette(){
+  if(!img.naturalWidth)return;
   var c=document.createElement('canvas');
   var scale=Math.min(1,64/img.naturalWidth);
   c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale);

@@ -27,9 +27,12 @@
 var root=document.querySelector('.afw-prot');if(!root)return;
 var L=root.getAttribute('data-lang')||'en';
 var I={
- en:{mode:'Rotate all pages by',go:'Rotate and download',pick:'Select a PDF first',done:'Rotated — download started'},
- ja:{mode:'全ページを回転',go:'回転してダウンロード',pick:'先にPDFを選択してください',done:'回転完了——ダウンロード開始'},
- zh:{mode:'旋转全部页面',go:'旋转并下载',pick:'请先选择 PDF',done:'已旋转——开始下载'}
+ en:{mode:'Rotate all pages by',go:'Rotate and download',pick:'Select a PDF first',done:'Rotated — download started',
+ load:'PDF engine failed to load — please refresh' },
+ ja:{mode:'全ページを回転',go:'回転してダウンロード',pick:'先にPDFを選択してください',done:'回転完了——ダウンロード開始',
+ load:'PDFエンジンの読み込みに失敗——再読み込みしてください' },
+ zh:{mode:'旋转全部页面',go:'旋转并下载',pick:'请先选择 PDF',done:'已旋转——开始下载',
+ load:'PDF 引擎加载失败——请刷新页面' }
 }[L]||I.en;
 document.querySelector('.afw-prot .lbl-mode').textContent=I.mode;
 document.getElementById('afwProtGo').textContent=I.go;
