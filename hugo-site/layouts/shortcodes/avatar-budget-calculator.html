@@ -1,0 +1,124 @@
+<div class="afw-tool afw3d afw-abc" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-abc table{width:100%;border-collapse:collapse;font-size:.86rem;margin:.8rem 0}
+.afw-abc th,.afw-abc td{padding:.45rem .5rem;border-bottom:1px solid #e2e8f0;text-align:left}
+.afw-abc th{font-size:.76rem;color:#64748b;text-transform:uppercase;letter-spacing:.03em}
+.afw-abc td.num{text-align:right;font-variant-numeric:tabular-nums}
+.afw-abc .pill{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.74rem;font-weight:600}
+.afw-abc .ok{background:#ecfdf5;color:#065f46}
+.afw-abc .warn{background:#fffbeb;color:#92400e}
+.afw-abc .over{background:#fef2f2;color:#991b1b}
+.afw-abc .verdict{padding:.7rem .9rem;border-radius:10px;font-weight:600;margin:.8rem 0}
+.afw-abc .verdict.ok{background:#ecfdf5;color:#065f46}
+.afw-abc .verdict.warn{background:#fffbeb;color:#92400e}
+.afw-abc .verdict.over{background:#fef2f2;color:#991b1b}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwAbcIntro"></p>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwAbcPresetLbl"></label>
+    <select id="afwAbcPreset">
+      <option value="quest2">Quest 2</option>
+      <option value="quest3" selected>Quest 3</option>
+      <option value="mobile">Mobile</option>
+      <option value="pcvr">PC VR</option>
+      <option value="web">Web / Browser</option>
+    </select>
+  </div>
+  <div class="afw3d-field"><label id="afwAbcTriLbl"></label><input type="number" id="afwAbcTri" value="24000" min="0"></div>
+  <div class="afw3d-field"><label id="afwAbcMatLbl"></label><input type="number" id="afwAbcMat" value="3" min="0"></div>
+  <div class="afw3d-field"><label id="afwAbcTexLbl"></label><input type="number" id="afwAbcTex" value="48" min="0"></div>
+  <div class="afw3d-field"><label id="afwAbcBonesLbl"></label><input type="number" id="afwAbcBones" value="80" min="0"></div>
+  <div class="afw3d-field"><label id="afwAbcSkinLbl"></label><input type="number" id="afwAbcSkin" value="1" min="0"></div>
+  <div class="afw3d-field"><label id="afwAbcDrawLbl"></label><input type="number" id="afwAbcDraw" value="3" min="0"></div>
+</div>
+
+<div class="afw3d-row"><button class="btn" id="afwAbcGo" type="button"></button></div>
+<div id="afwAbcOut" hidden>
+  <div class="verdict" id="afwAbcVerdict"></div>
+  <table>
+    <thead><tr><th id="afwAbcTHMetric"></th><th id="afwAbcTHYou"></th><th id="afwAbcTHTarget"></th><th id="afwAbcTHStatus"></th></tr></thead>
+    <tbody id="afwAbcBody"></tbody>
+  </table>
+  <div class="afw3d-note" id="afwAbcAdvice"></div>
+</div>
+<div class="afw3d-msg" id="afwAbcMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-abc'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Enter the stats of your avatar or game model and compare them with reference budgets for Quest, mobile, PC VR and the browser. These are practical targets, not official platform limits.',
+   preset:'Target platform',tri:'Triangles',mat:'Materials',tex:'Texture memory (MB)',bones:'Bones',skin:'Skinned meshes',draw:'Draw calls',
+   go:'Check budget',metric:'Metric',you:'Your model',target:'Budget',status:'Status',ok:'OK',warn:'Close',over:'Over',
+   verdictOk:'Fits the reference budget. Still test on the real device.',verdictWarn:'Close to the limit. Trim the marked items before shipping.',verdictOver:'Over budget. Reduce the marked items or choose a lower target.',
+   advice:'Biggest wins usually come from texture memory, material count and draw calls — not only triangle count.',
+   tri:'Triangles',mat:'Materials',tex:'Texture memory',bones:'Bones',skin:'Skinned meshes',draw:'Draw calls'},
+ ja:{intro:'アバターやゲームモデルの数値を入れ、Quest・モバイル・PC VR・ブラウザの参考予算と比較します。公式の上限ではなく、実務的な目安です。',
+   preset:'対象プラットフォーム',tri:'三角形数',mat:'マテリアル数',tex:'テクスチャメモリ（MB）',bones:'ボーン数',skin:'スキンメッシュ数',draw:'ドローコール数',
+   go:'予算をチェック',metric:'項目',you:'あなたのモデル',target:'予算',status:'判定',ok:'適合',warn:'近い',over:'超過',
+   verdictOk:'参考予算内です。実機での確認は必要です。',verdictWarn:'上限に近いです。印の付いた項目を削ってから公開してください。',verdictOver:'予算超過です。印の付いた項目を減らすか、低いターゲットを選んでください。',
+   advice:'効果が大きいのはテクスチャメモリ、マテリアル数、ドローコールです。三角形数だけではありません。',
+   tri:'三角形数',mat:'マテリアル数',tex:'テクスチャメモリ',bones:'ボーン数',skin:'スキンメッシュ数',draw:'ドローコール数'},
+ zh:{intro:'输入角色或游戏模型的指标，与 Quest、移动端、PC VR 和浏览器的参考预算对比。这些是实践目标，不是平台官方上限。',
+   preset:'目标平台',tri:'三角面数',mat:'材质数',tex:'贴图显存（MB）',bones:'骨骼数',skin:'蒙皮网格数',draw:'Draw call 数',
+   go:'检查预算',metric:'指标',you:'你的模型',target:'预算',status:'状态',ok:'合格',warn:'接近',over:'超标',
+   verdictOk:'在参考预算内，但仍需在真机测试。',verdictWarn:'接近上限，发布前请削减标红项。',verdictOver:'超出预算，请削减标红项或选择更低的目标平台。',
+   advice:'收益最大的通常是贴图显存、材质数和 draw call，而不只是三角面数。',
+   tri:'三角面数',mat:'材质数',tex:'贴图显存',bones:'骨骼数',skin:'蒙皮网格数',draw:'Draw call 数'}
+}[L]||I.en;
+var T={
+ quest2:{tri:20000,mat:2,tex:40,bones:75,skin:1,draw:2},
+ quest3:{tri:35000,mat:4,tex:80,bones:100,skin:2,draw:4},
+ mobile:{tri:30000,mat:4,tex:80,bones:100,skin:2,draw:4},
+ pcvr:{tri:70000,mat:8,tex:200,bones:150,skin:4,draw:8},
+ web:{tri:50000,mat:6,tex:100,bones:100,skin:2,draw:6}
+};
+document.getElementById('afwAbcIntro').textContent=I.intro;
+document.getElementById('afwAbcPresetLbl').textContent=I.preset;
+document.getElementById('afwAbcTriLbl').textContent=I.tri;
+document.getElementById('afwAbcMatLbl').textContent=I.mat;
+document.getElementById('afwAbcTexLbl').textContent=I.tex;
+document.getElementById('afwAbcBonesLbl').textContent=I.bones;
+document.getElementById('afwAbcSkinLbl').textContent=I.skin;
+document.getElementById('afwAbcDrawLbl').textContent=I.draw;
+document.getElementById('afwAbcGo').textContent=I.go;
+document.getElementById('afwAbcTHMetric').textContent=I.metric;
+document.getElementById('afwAbcTHYou').textContent=I.you;
+document.getElementById('afwAbcTHTarget').textContent=I.target;
+document.getElementById('afwAbcTHStatus').textContent=I.status;
+document.getElementById('afwAbcGo').addEventListener('click',function(){
+  var p=document.getElementById('afwAbcPreset').value;
+  var b=T[p];
+  var vals={
+    tri:parseInt(document.getElementById('afwAbcTri').value,10)||0,
+    mat:parseInt(document.getElementById('afwAbcMat').value,10)||0,
+    tex:parseFloat(document.getElementById('afwAbcTex').value)||0,
+    bones:parseInt(document.getElementById('afwAbcBones').value,10)||0,
+    skin:parseInt(document.getElementById('afwAbcSkin').value,10)||0,
+    draw:parseInt(document.getElementById('afwAbcDraw').value,10)||0
+  };
+  var order=['tri','mat','tex','bones','skin','draw'];
+  var worst='ok';
+  var body=document.getElementById('afwAbcBody'); body.innerHTML='';
+  order.forEach(function(k){
+    var v=vals[k], t=b[k];
+    var st = v<=t?'ok':(v<=t*1.25?'warn':'over');
+    if(st==='over') worst='over'; else if(st==='warn'&&worst==='ok') worst='warn';
+    var tr=document.createElement('tr');
+    var fmt=function(x){return k==='tex'?x.toFixed(1):AFW3D.num(x);};
+    tr.innerHTML='<td>'+I[k]+'</td><td class="num">'+fmt(v)+'</td><td class="num">'+fmt(t)+'</td><td><span class="pill '+st+'">'+I[st]+'</span></td>';
+    body.appendChild(tr);
+  });
+  var verdict=document.getElementById('afwAbcVerdict');
+  verdict.className='verdict '+worst;
+  verdict.textContent=I[worst==='ok'?'verdictOk':(worst==='warn'?'verdictWarn':'verdictOver')];
+  document.getElementById('afwAbcAdvice').textContent=I.advice;
+  document.getElementById('afwAbcOut').hidden=false;
+});
+})();
+</script>
+</div>

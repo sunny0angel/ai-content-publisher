@@ -1,0 +1,90 @@
+<div class="afw-tool afw3d afw-batch" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-batch table{width:100%;border-collapse:collapse;font-size:.82rem}
+.afw-batch th,.afw-batch td{padding:.4rem .45rem;border-bottom:1px solid #e2e8f0;white-space:nowrap;text-align:right}
+.afw-batch th{font-size:.72rem;color:#64748b;text-transform:uppercase;letter-spacing:.02em}
+.afw-batch td:first-child,.afw-batch th:first-child{text-align:left;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.afw-batch .scroll{max-height:460px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px}
+.afw-batch .bar{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.5rem 0}
+.afw-batch .bar i{display:block;height:100%;background:#2563eb;width:0}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwBatchIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwBatchFiles" accept=".glb,.gltf" multiple><button class="btn" id="afwBatchGo" type="button" disabled></button><button class="btn sec" id="afwBatchCsv" type="button" disabled></button></div>
+
+<div class="bar"><i id="afwBatchBar"></i></div>
+<div class="scroll"><table>
+  <thead><tr>
+    <th id="afwBatchHName"></th><th id="afwBatchHSize"></th><th id="afwBatchHTri"></th><th id="afwBatchHMat"></th><th id="afwBatchHTex"></th><th id="afwBatchHTexMb"></th><th id="afwBatchHBones"></th><th id="afwBatchHAnim"></th><th id="afwBatchHExt"></th>
+  </tr></thead>
+  <tbody id="afwBatchBody"></tbody>
+</table></div>
+<div class="afw3d-row"><span class="afw3d-note" id="afwBatchMeta"></span></div>
+<div class="afw3d-msg" id="afwBatchMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-batch'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Drop a folder of GLBs and get one table: file size, triangles, materials, textures, texture memory, bones, animations and extensions. Export the result as CSV for asset reviews.',
+   name:'File',size:'Size',tri:'Tris',mat:'Mats',tex:'Tex',texmb:'Tex MB',bones:'Bones',anim:'Anims',ext:'Extensions',go:'Inspect all',csv:'Download CSV',need:'Choose at least one GLB',working:'Inspecting',done:'Done',bad:'failed',note:'Files are parsed one by one in this tab. Close other heavy tabs if you are inspecting hundreds of assets.'},
+ ja:{intro:'GLBをまとめてドロップすると、サイズ・三角形数・マテリアル・テクスチャ・テクスチャメモリ・ボーン・アニメーション・拡張を1つの表にします。アセットレビュー用にCSV出力できます。',
+   name:'ファイル',size:'サイズ',tri:'三角形',mat:'マテリアル',tex:'テクスチャ',texmb:'テクスチャMB',bones:'ボーン',anim:'アニメ',ext:'拡張',go:'まとめて検査',csv:'CSVを保存',need:'GLBを1つ以上選択してください',working:'検査中',done:'完了',bad:'失敗',note:'ファイルはこのタブ内で1つずつ解析されます。大量のアセットを処理するときは他の重いタブを閉じてください。'},
+ zh:{intro:'一次放入多个 GLB，生成一张表：文件大小、三角面、材质、贴图数、贴图显存、骨骼、动画和扩展。可导出 CSV 用于资产验收。',
+   name:'文件',size:'大小',tri:'三角面',mat:'材质',tex:'贴图',texmb:'贴图MB',bones:'骨骼',anim:'动画',ext:'扩展',go:'批量检查',csv:'下载 CSV',need:'请至少选择一个 GLB',working:'检查中',done:'完成',bad:'失败',note:'文件会在本标签页内逐个解析。处理大量资产时请关闭其他占用较高的标签页。'}
+}[L]||I.en;
+document.getElementById('afwBatchIntro').textContent=I.intro;
+['Name:name','Size:size','Tri:tri','Mat:mat','Tex:tex','TexMb:texmb','Bones:bones','Anim:anim','Ext:ext'].forEach(function(x){var p=x.split(':');document.getElementById('afwBatchH'+p[0]).textContent=I[p[1]];});
+document.getElementById('afwBatchGo').textContent=I.go;
+document.getElementById('afwBatchCsv').textContent=I.csv;
+document.getElementById('afwBatchMeta').textContent=I.note;
+var files=document.getElementById('afwBatchFiles'),go=document.getElementById('afwBatchGo'),csvBtn=document.getElementById('afwBatchCsv');
+var body=document.getElementById('afwBatchBody'),msg=document.getElementById('afwBatchMsg'),bar=document.getElementById('afwBatchBar'),meta=document.getElementById('afwBatchMeta');
+var rows=[];
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+files.addEventListener('change',function(){go.disabled=!files.files.length;});
+go.addEventListener('click',async function(){
+  if(!files.files.length){show(I.need,false);return;}
+  rows=[]; body.innerHTML=''; csvBtn.disabled=true; meta.textContent=I.note;
+  try{
+    await AFW3D.three();
+    for(var i=0;i<files.files.length;i++){
+      var f=files.files[i];
+      bar.style.width=Math.round(i/files.files.length*100)+'%';
+      show(I.working+' '+(i+1)+'/'+files.files.length+' — '+f.name,true);
+      try{
+        var loaded=await AFW3D.loadModel(f);
+        var s=AFW3D.stats(loaded);
+        var row={name:f.name,size:f.size,tri:s.triangles,mat:s.materials,tex:s.textures,texmb:s.textureMB,bones:s.bones,anim:s.animations.length,ext:s.extensions.join(' ')};
+        rows.push(row);
+        var tr=document.createElement('tr');
+        tr.innerHTML='<td title="'+f.name+'">'+f.name+'</td><td>'+AFW3D.bytes(f.size)+'</td><td>'+AFW3D.num(s.triangles)+'</td><td>'+s.materials+'</td><td>'+s.textures+'</td><td>'+s.textureMB.toFixed(2)+'</td><td>'+s.bones+'</td><td>'+s.animations.length+'</td><td>'+(s.extensions.join(', ')||'—')+'</td>';
+        body.appendChild(tr);
+        if(loaded.scene)loaded.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m){Object.keys(m).forEach(function(k){if(m[k]&&m[k].isTexture)m[k].dispose();});m.dispose();}});}});
+      }catch(e){
+        var tr2=document.createElement('tr');
+        tr2.innerHTML='<td title="'+f.name+'">'+f.name+'</td><td>'+AFW3D.bytes(f.size)+'</td><td colspan="7" style="color:#b91c1c">'+I.bad+': '+e.message.slice(0,80)+'</td>';
+        body.appendChild(tr2);
+      }
+    }
+    bar.style.width='100%';
+    var total=rows.reduce(function(a,b){return a+b.size;},0);
+    meta.textContent=rows.length+' / '+files.files.length+' · '+AFW3D.bytes(total);
+    csvBtn.disabled=!rows.length;
+    show(I.done+' — '+rows.length+' / '+files.files.length,true);
+  }catch(e){show(e.message,false);}
+});
+csvBtn.addEventListener('click',function(){
+  if(!rows.length)return;
+  var head=['file','bytes','triangles','materials','textures','texture_mb','bones','animations','extensions'];
+  var lines=[head.join(',')];
+  rows.forEach(function(r){
+    lines.push([JSON.stringify(r.name),r.size,r.tri,r.mat,r.tex,r.texmb.toFixed(2),r.bones,r.anim,JSON.stringify(r.ext)].join(','));
+  });
+  AFW3D.download(lines.join('\n'),'glb-inventory.csv','text/csv');
+});
+})();
+</script>
+</div>

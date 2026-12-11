@@ -1,0 +1,149 @@
+<div class="afw-tool afw3d afw-glbv" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-glbv canvas{width:100%;height:440px;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+.afw-glbv .head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.afw-glbv .badge{font-size:.74rem;padding:.15rem .5rem;border-radius:999px;background:#e0e7ff;color:#3730a3}
+.afw-glbv .warns{margin:.7rem 0}
+.afw-glbv .warn{font-size:.82rem;padding:.4rem .6rem;border-left:3px solid #f59e0b;background:#fffbeb;color:#92400e;margin:.3rem 0;border-radius:4px}
+.afw-glbv .anim{font-size:.8rem;color:#475569}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwGlbvIntro"></p>
+<div class="afw3d-row head">
+  <input type="file" id="afwGlbvFile" accept=".glb,.gltf">
+  <span class="badge" id="afwGlbvFileName"></span>
+</div>
+
+<canvas id="afwGlbvCanvas" class="afw3d-canvas"></canvas>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwGlbvWire" type="button"></button>
+  <button class="btn sec" id="afwGlbvSpin" type="button"></button>
+  <button class="btn sec" id="afwGlbvReset" type="button"></button>
+  <button class="btn sec" id="afwGlbvShot" type="button"></button>
+  <button class="btn sec" id="afwGlbvPlay" type="button" style="display:none"></button>
+</div>
+
+<div class="afw3d-stats" id="afwGlbvStats"></div>
+<div class="warns" id="afwGlbvWarns"></div>
+<div class="anim" id="afwGlbvAnim"></div>
+<div class="afw3d-msg" id="afwGlbvMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-glbv'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Drop a GLB or glTF file to inspect it: triangles, vertices, materials, texture sizes, texture memory, bones, morph targets, animations and extensions such as Draco or KTX2. The model is rendered locally and never uploaded.',
+   tri:'Triangles',vert:'Vertices',mesh:'Meshes',mat:'Materials',tex:'Textures',texmb:'Texture memory',bones:'Bones',morph:'Morph targets',anim:'Animations',ext:'Extensions',draw:'Draw calls',
+   wire:'Wireframe',spin:'Auto-rotate',reset:'Reset view',shot:'Screenshot PNG',play:'Play animation',pause:'Pause animation',
+   on:'On',off:'Off',loading:'Loading model…',ready:'Model loaded',bad:'Could not read this model. Draco and KTX2 are supported; password-protected or corrupted files are not.',
+   wTri:'High triangle count for mobile or standalone VR. Consider decimating.',wTex:'A texture is larger than 2048 px. Downscale it unless the close-up needs the detail.',wUV:'Some meshes have no UVs. Textures will not map correctly.',wMat:'Many materials increase draw calls. Merge or atlas materials where possible.',wBones:'Many bones can exceed mobile skinning limits.',wFile:'Large file. Parsing and rendering may be slow on mobile.',
+   noAnim:'No animation clips'}
+};
+var T={
+ ja:{intro:'GLB / glTFを読み込み、三角形数・頂点数・マテリアル・テクスチャサイズ・テクスチャメモリ・ボーン・モーフ・アニメーション・Draco/KTX2などの拡張を確認します。モデルはローカルで描画され、アップロードされません。',
+   tri:'三角形数',vert:'頂点数',mesh:'メッシュ数',mat:'マテリアル数',tex:'テクスチャ数',texmb:'テクスチャメモリ',bones:'ボーン数',morph:'モーフ数',anim:'アニメーション',ext:'拡張',draw:'ドローコール',
+   wire:'ワイヤーフレーム',spin:'自動回転',reset:'視点リセット',shot:'PNGを保存',play:'アニメーション再生',pause:'一時停止',
+   on:'オン',off:'オフ',loading:'モデルを読み込み中…',ready:'読み込み完了',bad:'このモデルを読み込めません。DracoとKTX2に対応しています。破損・暗号化ファイルは非対応です。',
+   wTri:'モバイルや単体VRには三角形数が多めです。削減を検討してください。',wTex:'2048pxを超えるテクスチャがあります。近接表示が不要なら縮小してください。',wUV:'UVを持たないメッシュがあります。テクスチャが正しく貼られません。',wMat:'マテリアルが多いとドローコールが増えます。統合やアトラス化を検討してください。',wBones:'ボーン数が多いとモバイルのスキニング上限を超える場合があります。',wFile:'大きいファイルです。モバイルでは解析と描画が遅くなる可能性があります。',
+   noAnim:'アニメーションクリップはありません'},
+ zh:{intro:'放入 GLB / glTF，检查三角面、顶点、材质、贴图尺寸与显存、骨骼、morph、动画，以及 Draco / KTX2 等扩展。模型在本地渲染，不会上传。',
+   tri:'三角面数',vert:'顶点数',mesh:'网格数',mat:'材质数',tex:'贴图数',texmb:'贴图显存',bones:'骨骼数',morph:'Morph 数',anim:'动画',ext:'扩展',draw:'Draw call',
+   wire:'线框',spin:'自动旋转',reset:'重置视角',shot:'截图 PNG',play:'播放动画',pause:'暂停动画',
+   on:'开',off:'关',loading:'正在加载模型…',ready:'加载完成',bad:'无法读取这个模型。支持 Draco 和 KTX2；损坏或加密文件不支持。',
+   wTri:'三角面数对移动端或一体机 VR 偏高，建议减面。',wTex:'有贴图超过 2048 px。不需要特写时请缩小。',wUV:'部分网格没有 UV，贴图无法正确映射。',wMat:'材质过多会增加 draw call，建议合并或做图集。',wBones:'骨骼数偏多，可能超过移动端蒙皮上限。',wFile:'文件较大，移动端解析和渲染可能较慢。',
+   noAnim:'没有动画片段'}
+}
+I.ja=T.ja; I.zh=T.zh;
+I=I[L]||I.en;
+document.getElementById('afwGlbvIntro').textContent=I.intro;
+document.getElementById('afwGlbvWire').textContent=I.wire;
+document.getElementById('afwGlbvSpin').textContent=I.spin;
+document.getElementById('afwGlbvReset').textContent=I.reset;
+document.getElementById('afwGlbvShot').textContent=I.shot;
+var file=document.getElementById('afwGlbvFile'),canvas=document.getElementById('afwGlbvCanvas');
+var statsEl=document.getElementById('afwGlbvStats'),warnEl=document.getElementById('afwGlbvWarns'),msg=document.getElementById('afwGlbvMsg');
+var nameEl=document.getElementById('afwGlbvFileName'),animEl=document.getElementById('afwGlbvAnim'),playBtn=document.getElementById('afwGlbvPlay');
+var viewer=null,model=null,mixer=null,clock=null,playing=false,lastStats=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+function card(label,val){return '<div class="afw3d-stat"><b>'+val+'</b><span>'+label+'</span></div>';}
+function setWire(on){if(!model)return;model.traverse(function(o){if(o.isMesh){if(Array.isArray(o.material))o.material.forEach(function(m){m.wireframe=on;});else if(o.material)o.material.wireframe=on;}});}
+async function load(f){
+  try{
+    show(I.loading,true);
+    if(viewer){viewer.dispose();viewer=null;}
+    if(mixer){mixer=null;}
+    await AFW3D.three();
+    var loaded=await AFW3D.loadModel(f);
+    model=loaded.scene;
+    lastStats=AFW3D.stats(loaded);
+    viewer=AFW3D.setup(canvas,{background:'#0b1220',autoRotate:false,onTick:function(){if(mixer&&playing&&clock)mixer.update(clock.getDelta());}});
+    viewer.scene.add(model);
+    viewer.frame(model);
+    clock=new window.AFWThree.THREE.Clock();
+    if(loaded.animations && loaded.animations.length){
+      mixer=new window.AFWThree.THREE.AnimationMixer(model);
+      mixer.clipAction(loaded.animations[0]).play();
+      playBtn.style.display='inline-block';
+      playBtn.textContent=I.pause;
+      playing=true;
+    }else{
+      playBtn.style.display='none';
+      animEl.textContent=I.noAnim;
+    }
+    viewer.start();
+    var s=lastStats;
+    statsEl.innerHTML=
+      card(I.tri,AFW3D.num(s.triangles))+card(I.vert,AFW3D.num(s.vertices))+card(I.mesh,AFW3D.num(s.meshes))+
+      card(I.mat,AFW3D.num(s.materials))+card(I.tex,AFW3D.num(s.textures))+card(I.texmb,s.textureMB.toFixed(2)+' MB')+
+      card(I.bones,AFW3D.num(s.bones))+card(I.morph,AFW3D.num(s.morphTargets))+card(I.anim,AFW3D.num(s.animations.length))+
+      card(I.draw,AFW3D.num(s.drawCalls))+card(I.ext,s.extensions.length?s.extensions.length:'—');
+    var w=[];
+    if(s.triangles>100000) w.push(I.wTri);
+    if(s.images.some(function(x){return Math.max(x.w,x.h)>2048;})) w.push(I.wTex);
+    if(s.noUV>0) w.push(I.wUV);
+    if(s.materials>16) w.push(I.wMat);
+    if(s.bones>150) w.push(I.wBones);
+    if(f.size>50*1048576) w.push(I.wFile);
+    warnEl.innerHTML=w.map(function(x){return '<div class="warn">'+x+'</div>';}).join('');
+    if(s.animations.length){
+      animEl.textContent=I.anim+': '+s.animations.map(function(a){return a.name+' ('+a.duration.toFixed(2)+'s)';}).join(', ');
+    }
+    if(s.extensions.length){
+      animEl.textContent+=(animEl.textContent?' · ':'')+I.ext+': '+s.extensions.join(', ');
+    }
+    nameEl.textContent=f.name+' · '+AFW3D.bytes(f.size);
+    show(I.ready,true);
+    setTimeout(function(){msg.hidden=true;},1500);
+  }catch(e){show(I.bad+' ('+e.message+')',false);}
+}
+file.addEventListener('change',function(){if(file.files[0])load(file.files[0]);});
+document.getElementById('afwGlbvWire').addEventListener('click',function(){
+  if(!model)return;
+  var on=!this.dataset.on||this.dataset.on==='0';
+  this.dataset.on=on?'1':'0';
+  setWire(on);
+  this.textContent=I.wire+': '+(on?I.on:I.off);
+});
+document.getElementById('afwGlbvSpin').addEventListener('click',function(){
+  if(!viewer)return;
+  viewer.controls.autoRotate=!viewer.controls.autoRotate;
+  this.textContent=I.spin+': '+(viewer.controls.autoRotate?I.on:I.off);
+});
+document.getElementById('afwGlbvReset').addEventListener('click',function(){if(viewer&&model)viewer.frame(model);});
+document.getElementById('afwGlbvShot').addEventListener('click',function(){
+  if(!viewer)return;
+  viewer.renderOnce();
+  canvas.toBlob(function(b){AFW3D.download(b,'model-view.png','image/png');},'image/png');
+});
+playBtn.addEventListener('click',function(){
+  if(!mixer)return;
+  playing=!playing;
+  mixer.timeScale=playing?1:0;
+  this.textContent=playing?I.pause:I.play;
+});
+})();
+</script>
+</div>

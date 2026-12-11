@@ -1,0 +1,162 @@
+<div class="afw-tool afw3d afw-math" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-math .group{border:1px solid #e2e8f0;border-radius:12px;padding:.8rem;margin:.8rem 0;background:#f8fafc}
+.afw-math .group h3{font-size:.95rem;margin:0 0 .6rem}
+.afw-math .vec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+.afw-math .vec label{font-size:.74rem;color:#64748b;display:block}
+.afw-math input{width:100%;padding:.4rem .5rem;border:1px solid #cbd5e1;border-radius:7px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.afw-math .out{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;color:#334155;margin-top:.5rem;white-space:pre-wrap}
+.afw-math table{width:100%;border-collapse:collapse;font-size:.84rem}
+.afw-math td,.afw-math th{padding:.35rem .4rem;border-bottom:1px solid #e2e8f0;text-align:left}
+.afw-math td.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwMathIntro"></p>
+
+<div class="group">
+  <h3 id="afwMathEulerH"></h3>
+  <div class="vec">
+    <div><label>X°</label><input type="number" id="afwMathEx" value="0" step="1"></div>
+    <div><label>Y°</label><input type="number" id="afwMathEy" value="0" step="1"></div>
+    <div><label>Z°</label><input type="number" id="afwMathEz" value="0" step="1"></div>
+    <div style="display:flex;align-items:flex-end"><span class="afw3d-note">XYZ order</span></div>
+  </div>
+</div>
+
+<div class="group">
+  <h3 id="afwMathQuatH"></h3>
+  <div class="vec">
+    <div><label>X</label><input type="number" id="afwMathQx" value="0" step="0.01"></div>
+    <div><label>Y</label><input type="number" id="afwMathQy" value="0" step="0.01"></div>
+    <div><label>Z</label><input type="number" id="afwMathQz" value="0" step="0.01"></div>
+    <div><label>W</label><input type="number" id="afwMathQw" value="1" step="0.01"></div>
+  </div>
+</div>
+
+<div class="group">
+  <h3 id="afwMathAxisH"></h3>
+  <div class="vec">
+    <div><label>Axis X</label><input type="number" id="afwMathAx" value="0" step="0.01"></div>
+    <div><label>Axis Y</label><input type="number" id="afwMathAy" value="1" step="0.01"></div>
+    <div><label>Axis Z</label><input type="number" id="afwMathAz" value="0" step="0.01"></div>
+    <div><label>Angle°</label><input type="number" id="afwMathAngle" value="0" step="1"></div>
+  </div>
+</div>
+
+<div class="group">
+  <h3 id="afwMathVecH"></h3>
+  <div class="vec">
+    <div><label>A.x</label><input type="number" id="afwMathVax" value="1" step="0.1"></div>
+    <div><label>A.y</label><input type="number" id="afwMathVay" value="0" step="0.1"></div>
+    <div><label>A.z</label><input type="number" id="afwMathVaz" value="0" step="0.1"></div>
+    <div></div>
+    <div><label>B.x</label><input type="number" id="afwMathVbx" value="0" step="0.1"></div>
+    <div><label>B.y</label><input type="number" id="afwMathVby" value="1" step="0.1"></div>
+    <div><label>B.z</label><input type="number" id="afwMathVbz" value="0" step="0.1"></div>
+    <div></div>
+  </div>
+  <div class="out" id="afwMathVecOut"></div>
+</div>
+
+<div class="group">
+  <h3 id="afwMathSumH"></h3>
+  <div class="out" id="afwMathOut"></div>
+</div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-math'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Convert between Euler angles, quaternions and axis-angle, and check vector dot/cross products. Uses XYZ Euler order, the three.js and most engine default.',
+   euler:'Euler angles (degrees)',quat:'Quaternion',axis:'Axis-angle',vec:'Vector A / B',sum:'Result',dot:'Dot',cross:'Cross',lenA:'|A|',lenB:'|B|',normA:'Normalized A',distance:'Distance A→B'},
+ ja:{intro:'オイラー角・クォータニオン・軸角を相互変換し、ベクトルの内積・外積も確認できます。オイラー角は three.js など多くのエンジン既定の XYZ 順です。',
+   euler:'オイラー角（度）',quat:'クォータニオン',axis:'軸角',vec:'ベクトル A / B',sum:'結果',dot:'内積',cross:'外積',lenA:'|A|',lenB:'|B|',normA:'Aの正規化',distance:'A→B の距離'},
+ zh:{intro:'在欧拉角、四元数和轴角之间互转，并计算向量点积/叉积。欧拉角使用 XYZ 顺序，这是 three.js 与多数引擎的默认值。',
+   euler:'欧拉角（度）',quat:'四元数',axis:'轴角',vec:'向量 A / B',sum:'结果',dot:'点积',cross:'叉积',lenA:'|A|',lenB:'|B|',normA:'A 归一化',distance:'A→B 距离'}
+}[L]||I.en;
+document.getElementById('afwMathIntro').textContent=I.intro;
+document.getElementById('afwMathEulerH').textContent=I.euler;
+document.getElementById('afwMathQuatH').textContent=I.quat;
+document.getElementById('afwMathAxisH').textContent=I.axis;
+document.getElementById('afwMathVecH').textContent=I.vec;
+document.getElementById('afwMathSumH').textContent=I.sum;
+var el=function(id){return document.getElementById(id);};
+var busy=false;
+function n(id){var v=parseFloat(el(id).value);return isFinite(v)?v:0;}
+function fmt(v){return (Math.abs(v)<1e-6?0:v).toFixed(4);}
+function eulerToQuat(x,y,z){
+  var c1=Math.cos(x/2),c2=Math.cos(y/2),c3=Math.cos(z/2);
+  var s1=Math.sin(x/2),s2=Math.sin(y/2),s3=Math.sin(z/2);
+  return {x:s1*c2*c3+c1*s2*s3,y:c1*s2*c3-s1*c2*s3,z:c1*c2*s3+s1*s2*c3,w:c1*c2*c3-s1*s2*s3};
+}
+function quatToEuler(q){
+  var t0=2*(q.w*q.x+q.y*q.z), t1=1-2*(q.x*q.x+q.y*q.y);
+  var x=Math.atan2(t0,t1);
+  var t2=2*(q.w*q.y-q.z*q.x); t2=Math.max(-1,Math.min(1,t2));
+  var y=Math.asin(t2);
+  var t3=2*(q.w*q.z+q.x*q.y), t4=1-2*(q.y*q.y+q.z*q.z);
+  var z=Math.atan2(t3,t4);
+  return {x:x,y:y,z:z};
+}
+function normQuat(q){var l=Math.sqrt(q.x*q.x+q.y*q.y+q.z*q.z+q.w*q.w)||1;return {x:q.x/l,y:q.y/l,z:q.z/l,w:q.w/l};}
+function quatToAxis(q){
+  q=normQuat(q);
+  var ang=2*Math.acos(Math.max(-1,Math.min(1,q.w)));
+  var s=Math.sqrt(1-q.w*q.w);
+  if(s<1e-6) return {x:0,y:1,z:0,angle:0};
+  return {x:q.x/s,y:q.y/s,z:q.z/s,angle:ang*180/Math.PI};
+}
+function axisToQuat(a){
+  var r=a.angle*Math.PI/180/2, s=Math.sin(r);
+  var l=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z)||1;
+  return {x:a.x/l*s,y:a.y/l*s,z:a.z/l*s,w:Math.cos(r)};
+}
+function syncFromQuat(q){
+  if(busy)return; busy=true;
+  q=normQuat(q);
+  el('afwMathQx').value=fmt(q.x);el('afwMathQy').value=fmt(q.y);el('afwMathQz').value=fmt(q.z);el('afwMathQw').value=fmt(q.w);
+  var e=quatToEuler(q);
+  el('afwMathEx').value=(e.x*180/Math.PI).toFixed(2);
+  el('afwMathEy').value=(e.y*180/Math.PI).toFixed(2);
+  el('afwMathEz').value=(e.z*180/Math.PI).toFixed(2);
+  var a=quatToAxis(q);
+  el('afwMathAx').value=fmt(a.x);el('afwMathAy').value=fmt(a.y);el('afwMathAz').value=fmt(a.z);el('afwMathAngle').value=a.angle.toFixed(2);
+  el('afwMathOut').textContent=
+    'Euler XYZ: '+ (e.x*180/Math.PI).toFixed(2)+'°, '+(e.y*180/Math.PI).toFixed(2)+'°, '+(e.z*180/Math.PI).toFixed(2)+'°\n'+
+    'Quaternion: ('+fmt(q.x)+', '+fmt(q.y)+', '+fmt(q.z)+', '+fmt(q.w)+')\n'+
+    'Axis-angle: ('+fmt(a.x)+', '+fmt(a.y)+', '+fmt(a.z)+') @ '+a.angle.toFixed(2)+'°';
+  busy=false;
+}
+function updateVectors(){
+  var ax=n('afwMathVax'),ay=n('afwMathVay'),az=n('afwMathVaz');
+  var bx=n('afwMathVbx'),by=n('afwMathVby'),bz=n('afwMathVbz');
+  var dot=ax*bx+ay*by+az*bz;
+  var cx=ay*bz-az*by, cy=az*bx-ax*bz, cz=ax*by-ay*bx;
+  var la=Math.sqrt(ax*ax+ay*ay+az*az), lb=Math.sqrt(bx*bx+by*by+bz*bz);
+  var dx=ax-bx,dy=ay-by,dz=az-bz;
+  var out=I.dot+': '+fmt(dot)+'\n'+I.cross+': ('+fmt(cx)+', '+fmt(cy)+', '+fmt(cz)+')\n'+
+    I.lenA+': '+fmt(la)+'   '+I.lenB+': '+fmt(lb)+'\n'+
+    I.normA+': ('+fmt(ax/(la||1))+', '+fmt(ay/(la||1))+', '+fmt(az/(la||1))+')   '+I.distance+': '+fmt(Math.sqrt(dx*dx+dy*dy+dz*dz));
+  el('afwMathVecOut').textContent=out;
+}
+['afwMathEx','afwMathEy','afwMathEz'].forEach(function(id){el(id).addEventListener('input',function(){
+  if(busy)return;
+  var x=n('afwMathEx')*Math.PI/180,y=n('afwMathEy')*Math.PI/180,z=n('afwMathEz')*Math.PI/180;
+  syncFromQuat(eulerToQuat(x,y,z));
+});});
+['afwMathQx','afwMathQy','afwMathQz','afwMathQw'].forEach(function(id){el(id).addEventListener('input',function(){
+  if(busy)return;
+  syncFromQuat({x:n('afwMathQx'),y:n('afwMathQy'),z:n('afwMathQz'),w:n('afwMathQw')||1});
+});});
+['afwMathAx','afwMathAy','afwMathAz','afwMathAngle'].forEach(function(id){el(id).addEventListener('input',function(){
+  if(busy)return;
+  syncFromQuat(axisToQuat({x:n('afwMathAx'),y:n('afwMathAy'),z:n('afwMathAz'),angle:n('afwMathAngle')}));
+});});
+['afwMathVax','afwMathVay','afwMathVaz','afwMathVbx','afwMathVby','afwMathVbz'].forEach(function(id){el(id).addEventListener('input',updateVectors);});
+syncFromQuat({x:0,y:0,z:0,w:1});
+updateVectors();
+})();
+</script>
+</div>

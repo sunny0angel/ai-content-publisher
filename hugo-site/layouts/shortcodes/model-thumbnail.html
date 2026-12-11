@@ -1,0 +1,120 @@
+<div class="afw-tool afw3d afw-thumb" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-thumb canvas{width:100%;height:420px;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+.afw-thumb .preview{margin-top:.6rem;max-width:100%;border-radius:10px;border:1px solid #e2e8f0;display:none}
+.afw-thumb .checker{background-color:#fff;background-image:linear-gradient(45deg,#e2e8f0 25%,transparent 25%),linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e8f0 75%),linear-gradient(-45deg,transparent 75%,#e2e8f0 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwThumbIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwThumbFile" accept=".glb,.gltf"></div>
+
+<canvas id="afwThumbCanvas" class="afw3d-canvas"></canvas>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwThumbSizeLbl"></label><select id="afwThumbSize"><option>512</option><option selected>1024</option><option>2048</option></select></div>
+  <div class="afw3d-field"><label id="afwThumbBgLbl"></label><select id="afwThumbBg"><option value="transparent">Transparent</option><option value="#ffffff">White</option><option value="#e2e8f0">Light gray</option><option value="#0f172a">Dark</option></select></div>
+  <div class="afw3d-field"><label id="afwThumbAngleLbl"></label><select id="afwThumbAngle"><option value="three">Three-quarter</option><option value="front">Front</option><option value="side">Side</option><option value="top">Top</option></select></div>
+  <div class="afw3d-field"><label id="afwThumbZoomLbl"></label><input type="range" id="afwThumbZoom" min="0.6" max="1.8" step="0.05" value="1"><span id="afwThumbZoomV">1.00</span></div>
+</div>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwThumbGo" type="button" disabled></button>
+</div>
+<img id="afwThumbPreview" class="preview checker" alt="">
+<div class="afw3d-msg" id="afwThumbMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-thumb'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Render a clean thumbnail of a GLB with a chosen angle, background and resolution. The PNG is generated in the tab — ideal for asset stores, documentation and review pages.',
+   size:'Size (px)',bg:'Background',angle:'Camera angle',zoom:'Zoom',go:'Render PNG',loading:'Loading model…',ready:'Thumbnail downloaded',bad:'Could not read this model',need:'Choose a GLB first',
+   three:'Three-quarter',front:'Front',side:'Side',top:'Top'},
+ ja:{intro:'GLBのサムネイルを、角度・背景・解像度を指定して書き出します。PNGはタブ内で生成——アセットストア、ドキュメント、レビュー画面に最適です。',
+   size:'サイズ（px）',bg:'背景',angle:'カメラ角度',zoom:'ズーム',go:'PNGを書き出し',loading:'モデルを読み込み中…',ready:'サムネイルを保存しました',bad:'このモデルを読み込めません',need:'先にGLBを選択してください',
+   three:'斜め前',front:'正面',side:'側面',top:'上面'},
+ zh:{intro:'按指定角度、背景和分辨率渲染 GLB 缩略图。PNG 在标签页内生成，适合资产商店、文档和审核页。',
+   size:'尺寸（px）',bg:'背景',angle:'相机角度',zoom:'缩放',go:'渲染 PNG',loading:'正在加载模型…',ready:'缩略图已下载',bad:'无法读取这个模型',need:'请先选择 GLB',
+   three:'斜前方',front:'正面',side:'侧面',top:'顶部'}
+}[L]||I.en;
+document.getElementById('afwThumbIntro').textContent=I.intro;
+document.getElementById('afwThumbSizeLbl').textContent=I.size;
+document.getElementById('afwThumbBgLbl').textContent=I.bg;
+document.getElementById('afwThumbAngleLbl').textContent=I.angle;
+document.getElementById('afwThumbZoomLbl').textContent=I.zoom;
+document.getElementById('afwThumbGo').textContent=I.go;
+var file=document.getElementById('afwThumbFile'),canvas=document.getElementById('afwThumbCanvas');
+var go=document.getElementById('afwThumbGo'),msg=document.getElementById('afwThumbMsg'),preview=document.getElementById('afwThumbPreview');
+var viewer=null,model=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+var dirs={three:[1,0.55,1],front:[0,0.12,1],side:[1,0.12,0],top:[0.15,1,0.15]};
+function bg(){
+  var v=document.getElementById('afwThumbBg').value;
+  return v==='transparent'?null:v;
+}
+function paint(){
+  if(!viewer||!model)return;
+  var T=window.AFWThree.THREE;
+  var d=dirs[document.getElementById('afwThumbAngle').value]||dirs.three;
+  viewer.frame(model,new T.Vector3(d[0],d[1],d[2]));
+  var z=parseFloat(document.getElementById('afwThumbZoom').value)||1;
+  var target=viewer.controls.target.clone();
+  viewer.camera.position.sub(target).multiplyScalar(z).add(target);
+  viewer.camera.lookAt(target);
+  viewer.controls.update();
+  viewer.renderOnce();
+}
+file.addEventListener('change',async function(){
+  if(!file.files[0])return;
+  try{
+    show(I.loading,true);
+    if(viewer){viewer.dispose();viewer=null;}
+    await AFW3D.three();
+    var loaded=await AFW3D.loadModel(file.files[0]);
+    model=loaded.scene;
+    viewer=AFW3D.setup(canvas,{background:bg(),alpha:!bg()});
+    viewer.scene.add(model);
+    paint();
+    go.disabled=false;
+    show('',true);msg.hidden=true;
+  }catch(e){show(I.bad+' ('+e.message+')',false);}
+});
+['afwThumbAngle','afwThumbZoom','afwThumbBg'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',function(){
+    if(id==='afwThumbBg'&&viewer){
+      var b=bg();
+      viewer.scene.background=b?new window.AFWThree.THREE.Color(b):null;
+      viewer.renderer.setClearColor(0x000000,b?1:0);
+    }
+    if(id==='afwThumbZoom')document.getElementById('afwThumbZoomV').textContent=parseFloat(this.value).toFixed(2);
+    paint();
+  });
+  document.getElementById(id).addEventListener('change',function(){paint();});
+});
+go.addEventListener('click',function(){
+  if(!viewer||!model)return;
+  var size=parseInt(document.getElementById('afwThumbSize').value,10)||1024;
+  var oldW=canvas.clientWidth,oldH=canvas.clientHeight;
+  try{
+    viewer.renderer.setSize(size,size,false);
+    viewer.camera.aspect=1;
+    viewer.camera.updateProjectionMatrix();
+    paint();
+    canvas.toBlob(function(blob){
+      if(!blob){show(I.bad,false);return;}
+      AFW3D.download(blob,'thumbnail-'+size+'.png','image/png');
+      preview.src=URL.createObjectURL(blob);
+      preview.style.display='block';
+      show(I.ready+' — '+size+' × '+size+' · '+AFW3D.bytes(blob.size),true);
+      viewer.renderer.setSize(oldW,oldH,false);
+      viewer.camera.aspect=oldW/oldH;
+      viewer.camera.updateProjectionMatrix();
+      paint();
+    },'image/png');
+  }catch(e){show(e.message,false);}
+});
+})();
+</script>
+</div>

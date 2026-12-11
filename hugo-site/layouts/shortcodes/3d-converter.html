@@ -1,0 +1,116 @@
+<div class="afw-tool afw3d afw-conv" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-conv canvas{width:100%;height:360px;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwConvIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwConvFile" accept=".glb,.gltf,.fbx,.obj,.stl,.ply"></div>
+
+<canvas id="afwConvCanvas" class="afw3d-canvas"></canvas>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwConvOutLbl"></label>
+    <select id="afwConvOut">
+      <option value="glb">GLB (binary glTF)</option>
+      <option value="gltf">glTF (embedded JSON)</option>
+      <option value="usdz">USDZ (AR Quick Look)</option>
+    </select>
+  </div>
+  <div class="afw3d-field"><label id="afwConvScaleLbl"></label><input type="number" id="afwConvScale" value="1" step="0.1" min="0.01"></div>
+</div>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwConvGo" type="button" disabled></button>
+</div>
+<div class="afw3d-stats" id="afwConvStats"></div>
+<div class="afw3d-note" id="afwConvNote"></div>
+<div class="afw3d-msg" id="afwConvMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-conv'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Convert GLB, glTF, FBX, OBJ, STL or PLY into GLB, embedded glTF or USDZ — locally, without uploading. FBX support is broad but not perfect; check materials and animations after conversion.',
+   out:'Output format',scale:'Scale',go:'Convert and download',loading:'Loading model…',converting:'Converting…',ready:'Conversion complete',bad:'Could not convert this file',unsupported:'Unsupported format',noteUSDZ:'USDZ is for static models and materials. Skinned meshes and animations are not exported by the browser exporter.',
+   noteGLTF:'Embedded glTF keeps images inside the JSON file. Expect a larger file than GLB; use GLB for engines.',noteFBX:'FBX materials and animations depend on how the file was exported. Always verify the result in your engine.',
+   tri:'Triangles',mat:'Materials',tex:'Textures',anim:'Animations',size:'Output size'},
+ ja:{intro:'GLB・glTF・FBX・OBJ・STL・PLYを、GLB・埋め込みglTF・USDZに変換します。アップロードなしでローカル処理。FBXは広く対応しますが完全ではないため、変換後にマテリアルとアニメーションを確認してください。',
+   out:'出力形式',scale:'スケール',go:'変換してダウンロード',loading:'モデルを読み込み中…',converting:'変換中…',ready:'変換完了',bad:'このファイルを変換できません',unsupported:'未対応の形式',noteUSDZ:'USDZは静的モデルとマテリアル向けです。ブラウザのエクスポーターはスキンメッシュとアニメーションを出力しません。',
+   noteGLTF:'埋め込みglTFは画像をJSON内に保持するため、GLBより大きくなります。エンジン用途はGLBがおすすめです。',noteFBX:'FBXのマテリアルとアニメーションは書き出し方に依存します。必ずエンジンで確認してください。',
+   tri:'三角形数',mat:'マテリアル数',tex:'テクスチャ数',anim:'アニメーション',size:'出力サイズ'},
+ zh:{intro:'把 GLB、glTF、FBX、OBJ、STL、PLY 转成 GLB、内嵌 glTF 或 USDZ，全程本地处理、不上传。FBX 支持较广但不完美，转换后请检查材质和动画。',
+   out:'输出格式',scale:'缩放',go:'转换并下载',loading:'正在加载模型…',converting:'正在转换…',ready:'转换完成',bad:'无法转换这个文件',unsupported:'不支持的格式',noteUSDZ:'USDZ 面向静态模型和材质，浏览器导出器不会导出骨骼动画。',
+   noteGLTF:'内嵌 glTF 把图片保存在 JSON 内，体积会比 GLB 大；给引擎使用建议选 GLB。',noteFBX:'FBX 的材质和动画取决于导出方式，请务必在引擎中验证。',
+   tri:'三角面数',mat:'材质数',tex:'贴图数',anim:'动画',size:'输出大小'}
+}[L]||I.en;
+document.getElementById('afwConvIntro').textContent=I.intro;
+document.getElementById('afwConvOutLbl').textContent=I.out;
+document.getElementById('afwConvScaleLbl').textContent=I.scale;
+document.getElementById('afwConvGo').textContent=I.go;
+var file=document.getElementById('afwConvFile'),go=document.getElementById('afwConvGo');
+var canvas=document.getElementById('afwConvCanvas'),msg=document.getElementById('afwConvMsg');
+var statsEl=document.getElementById('afwConvStats'),noteEl=document.getElementById('afwConvNote');
+var viewer=null,loaded=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+function card(label,val){return '<div class="afw3d-stat"><b>'+val+'</b><span>'+label+'</span></div>';}
+file.addEventListener('change',async function(){
+  if(!file.files[0])return;
+  try{
+    show(I.loading,true);
+    if(viewer){viewer.dispose();viewer=null;}
+    await AFW3D.three();
+    loaded=await AFW3D.loadModel(file.files[0]);
+    viewer=AFW3D.setup(canvas,{background:'#0b1220',autoRotate:true});
+    viewer.scene.add(loaded.scene);
+    viewer.frame(loaded.scene);
+    viewer.start();
+    var s=AFW3D.stats(loaded);
+    statsEl.innerHTML=card(I.tri,AFW3D.num(s.triangles))+card(I.mat,AFW3D.num(s.materials))+card(I.tex,AFW3D.num(s.textures))+card(I.anim,AFW3D.num(s.animations.length));
+    go.disabled=false;
+    var e=AFW3D.ext(file.files[0].name);
+    var out=document.getElementById('afwConvOut').value;
+    noteEl.textContent=out==='usdz'?I.noteUSDZ:(out==='gltf'?I.noteGLTF:(e==='fbx'?I.noteFBX:''));
+    show('',true);msg.hidden=true;
+  }catch(e){show(I.bad+' ('+e.message+')',false);}
+});
+document.getElementById('afwConvOut').addEventListener('change',function(){
+  var v=this.value;
+  noteEl.textContent=v==='usdz'?I.noteUSDZ:(v==='gltf'?I.noteGLTF:'');
+});
+go.addEventListener('click',async function(){
+  if(!loaded||!viewer)return;
+  try{
+    var out=document.getElementById('afwConvOut').value;
+    var scale=parseFloat(document.getElementById('afwConvScale').value)||1;
+    var oldScale=loaded.scene.scale.clone();
+    loaded.scene.scale.setScalar(scale);
+    loaded.scene.updateMatrixWorld(true);
+    show(I.converting,true);
+    var T=window.AFWThree;
+    var name=(file.files[0].name||'model').replace(/\.[a-z0-9]+$/i,'');
+    if(out==='usdz'){
+      var bytes=await new T.USDZExporter().parseAsync(loaded.scene);
+      AFW3D.download(bytes,name+'.usdz','model/vnd.usdz+zip');
+      show(I.ready+' — '+AFW3D.bytes(bytes.byteLength),true);
+    }else{
+      var exporter=new T.GLTFExporter();
+      var data=await exporter.parseAsync(loaded.scene,{binary:out==='glb',animations:loaded.animations||[],onlyVisible:false,embedImages:true});
+      if(out==='glb'){
+        AFW3D.download(data,name+'.glb','model/gltf-binary');
+        show(I.ready+' — '+AFW3D.bytes(data.byteLength),true);
+      }else{
+        var text=JSON.stringify(data,null,2);
+        AFW3D.download(text,name+'.gltf','model/gltf+json');
+        show(I.ready+' — '+AFW3D.bytes(text.length),true);
+      }
+    }
+    loaded.scene.scale.copy(oldScale);
+    loaded.scene.updateMatrixWorld(true);
+    viewer.frame(loaded.scene);
+  }catch(e){show(I.bad+' ('+e.message+')',false);}
+});
+})();
+</script>
+</div>

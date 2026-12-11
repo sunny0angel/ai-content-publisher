@@ -114,4 +114,4 @@ Within those edges, the set covers the PDF chores that actually recur in an offi
 
 If you only need one thing, start with the job in front of you: the [merge tool](/tools/pdf-merge/) for combining files, the [compressor](/tools/pdf-compress/) for an oversized scan, or the [metadata editor](/tools/pdf-metadata/) before sending a document outside your organization.
 
-If you want the whole picture, the [tools hub](/tools/) groups all 66 browser tools by job — PDF, comparison, developer, image, audio, video, and everyday math. The PDF group is the newest, and it is the one we built with the most attention to the least glamorous part of the job: making sure the file never leaves your machine.
+If you want the whole picture, the [tools hub](/tools/) groups all 83 browser tools by job — PDF, comparison, developer, image, audio, video, and everyday math. The PDF group is the newest, and it is the one we built with the most attention to the least glamorous part of the job: making sure the file never leaves your machine.

@@ -1,0 +1,126 @@
+<div class="afw-tool afw3d afw-tcp" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-tcp .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.7rem}
+.afw-tcp .slot{border:1px solid #e2e8f0;border-radius:10px;padding:.6rem;background:#f8fafc}
+.afw-tcp .slot b{display:block;font-size:.82rem;margin-bottom:.25rem}
+.afw-tcp .slot input{width:100%;font-size:.78rem}
+.afw-tcp .swatch{height:6px;border-radius:4px;margin-top:.4rem;background:#2563eb}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwTcpIntro"></p>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field">
+    <label id="afwTcpPresetLabel"></label>
+    <select id="afwTcpPreset">
+      <option value="orm">ORM · AO / Roughness / Metalness</option>
+      <option value="mra">MRA · Metalness / Roughness / AO</option>
+      <option value="custom">Custom · R / G / B / A</option>
+    </select>
+  </div>
+  <div class="afw3d-field">
+    <label id="afwTcpSizeLabel"></label>
+    <select id="afwTcpSize">
+      <option value="1024">1024</option>
+      <option value="2048" selected>2048</option>
+      <option value="4096">4096</option>
+      <option value="0">Original</option>
+    </select>
+  </div>
+</div>
+
+<div class="slots">
+  <div class="slot"><b id="afwTcpLblR">R</b><input type="file" id="afwTcpR" accept="image/*"><div class="swatch" style="background:#ef4444"></div></div>
+  <div class="slot"><b id="afwTcpLblG">G</b><input type="file" id="afwTcpG" accept="image/*"><div class="swatch" style="background:#22c55e"></div></div>
+  <div class="slot"><b id="afwTcpLblB">B</b><input type="file" id="afwTcpB" accept="image/*"><div class="swatch" style="background:#3b82f6"></div></div>
+  <div class="slot"><b id="afwTcpLblA">A</b><input type="file" id="afwTcpA" accept="image/*"><div class="swatch" style="background:#94a3b8"></div></div>
+</div>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwTcpGo" type="button"></button>
+  <span class="afw3d-note" id="afwTcpMeta"></span>
+</div>
+<div class="afw3d-msg" id="afwTcpMsg" hidden></div>
+<canvas id="afwTcpOut" class="afw3d-preview afw3d-checker" width="512" height="512" style="display:none"></canvas>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-tcp'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Pack separate grayscale maps into one RGBA texture. glTF expects occlusion in R, roughness in G and metalness in B (ORM). Choose the preset, drop your maps, and download a PNG.',
+   preset:'Preset',size:'Output size',r:'R · Occlusion',g:'G · Roughness',b:'B · Metalness',a:'A · Alpha (optional)',
+   go:'Pack channels',need:'Add at least one map first',done:'Packed',empty:'Empty channels are filled with white (255), which means no occlusion and full roughness. Supply a map for every channel you need.'},
+ ja:{intro:'別々のグレースケールマップを1枚のRGBAテクスチャにまとめます。glTFはオクルージョン=R、ラフネス=G、メタルネス=B（ORM）を想定。プリセットを選び、マップを入れてPNGを保存してください。',
+   preset:'プリセット',size:'出力サイズ',r:'R · オクルージョン',g:'G · ラフネス',b:'B · メタルネス',a:'A · アルファ（任意）',
+   go:'チャンネルを結合',need:'先にマップを1枚以上追加してください',done:'結合しました',empty:'空のチャンネルは白（255）で埋められます。オクルージョンなし・ラフネス最大の意味になるため、必要なチャンネルにはマップを入れてください。'},
+ zh:{intro:'把多张灰度图打包成一张 RGBA 贴图。glTF 约定遮蔽在 R、粗糙度在 G、金属度在 B（ORM）。选择预设、放入贴图，下载 PNG。',
+   preset:'预设',size:'输出尺寸',r:'R · 遮蔽 AO',g:'G · 粗糙度',b:'B · 金属度',a:'A · 透明通道（可选）',
+   go:'打包通道',need:'请至少放入一张贴图',done:'已打包',empty:'空通道会填白（255），表示无遮蔽、粗糙度最大。需要的通道请都放入贴图。'}
+}[L]||I.en;
+document.getElementById('afwTcpIntro').textContent=I.intro;
+document.getElementById('afwTcpPresetLabel').textContent=I.preset;
+document.getElementById('afwTcpSizeLabel').textContent=I.size;
+document.getElementById('afwTcpGo').textContent=I.go;
+var ids=['R','G','B','A'].map(function(x){return document.getElementById('afwTcp'+x);});
+function labels(){
+  var p=document.getElementById('afwTcpPreset').value;
+  var names = p==='mra' ? {R:'Metalness',G:'Roughness',B:'Occlusion',A:'Alpha'} :
+              p==='orm' ? {R:'Occlusion',G:'Roughness',B:'Metalness',A:'Alpha'} :
+                          {R:'R',G:'G',B:'B',A:'A'};
+  var t = p==='mra' ? {en:{R:'R · Metalness',G:'G · Roughness',B:'B · Occlusion',A:'A · Alpha (optional)'},
+                       ja:{R:'R · メタルネス',G:'G · ラフネス',B:'B · オクルージョン',A:'A · アルファ（任意）'},
+                       zh:{R:'R · 金属度',G:'G · 粗糙度',B:'B · 遮蔽 AO',A:'A · 透明通道（可选）'}}[L] :
+            p==='orm' ? {en:{R:'R · Occlusion',G:'G · Roughness',B:'B · Metalness',A:'A · Alpha (optional)'},
+                         ja:{R:'R · オクルージョン',G:'G · ラフネス',B:'B · メタルネス',A:'A · アルファ（任意）'},
+                         zh:{R:'R · 遮蔽 AO',G:'G · 粗糙度',B:'B · 金属度',A:'A · 透明通道（可选）'}}[L] :
+                        {en:{R:'R',G:'G',B:'B',A:'A'},ja:{R:'R',G:'G',B:'B',A:'A'},zh:{R:'R',G:'G',B:'B',A:'A'}}[L];
+  ids.forEach(function(el,i){document.getElementById('afwTcpLbl'+['R','G','B','A'][i]).textContent=t[['R','G','B','A'][i]];});
+}
+document.getElementById('afwTcpPreset').addEventListener('change',labels); labels();
+var msg=document.getElementById('afwTcpMsg'),out=document.getElementById('afwTcpOut'),meta=document.getElementById('afwTcpMeta');
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+document.getElementById('afwTcpGo').addEventListener('click',async function(){
+  var files=ids.map(function(x){return x.files[0]||null;});
+  if(!files.some(Boolean)){show(I.need,false);return;}
+  try{
+    show('…',true);
+    var max=parseInt(document.getElementById('afwTcpSize').value,10)||0;
+    var canvases=[];
+    for(var i=0;i<files.length;i++){
+      canvases.push(files[i]?await AFW3D.imageToCanvas(files[i], max||null):null);
+    }
+    var w=0,h=0;
+    canvases.forEach(function(c){if(c){w=Math.max(w,c.width);h=Math.max(h,c.height);}});
+    if(max){var s=Math.min(1,max/Math.max(w,h));w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));}
+    var outC=document.createElement('canvas');outC.width=w;outC.height=h;
+    var ctx=outC.getContext('2d');
+    var img=ctx.createImageData(w,h);
+    var src=[];
+    for(var k=0;k<4;k++){
+      if(!canvases[k]){src[k]=null;continue;}
+      var cc=document.createElement('canvas');cc.width=w;cc.height=h;
+      var cx=cc.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(canvases[k],0,0,w,h);
+      src[k]=cx.getImageData(0,0,w,h).data;
+    }
+    for(var p=0;p<w*h;p++){
+      for(var ch=0;ch<4;ch++){
+        var d=src[ch];
+        img.data[p*4+ch]=d?d[p*4]:(ch===3?255:255);
+      }
+      img.data[p*4+3]=src[3]?src[3][p*4+3]:255;
+    }
+    ctx.putImageData(img,0,0);
+    out.width=w;out.height=h;out.style.display='block';
+    outC.toBlob(function(blob){
+      if(!blob){show('PNG encode failed',false);return;}
+      AFW3D.download(blob,'packed.png','image/png');
+      meta.textContent=w+' × '+h+' · '+AFW3D.bytes(blob.size);
+      show(I.done+' — '+w+' × '+h,true);
+    },'image/png');
+  }catch(e){show(e.message,false);}
+});
+})();
+</script>
+</div>

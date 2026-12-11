@@ -1,0 +1,123 @@
+<div class="afw-tool afw3d afw-bfg" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-bfg textarea{width:100%;min-height:70px;padding:.5rem .6rem;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,Menlo,monospace;font-size:.8rem}
+.afw-bfg canvas{max-width:100%;border-radius:10px;background:#0f172a;display:block}
+.afw-bfg .scroll{max-height:360px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:.4rem;background:#0f172a}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwBfgIntro"></p>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwBfgFontLbl"></label>
+    <select id="afwBfgFont">
+      <option value="Arial, Helvetica, sans-serif">Arial / Helvetica</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="'Times New Roman', Times, serif">Times New Roman</option>
+      <option value="Verdana, Geneva, sans-serif">Verdana</option>
+      <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+      <option value="'Courier New', monospace">Courier New</option>
+      <option value="system-ui, sans-serif">System UI</option>
+    </select>
+  </div>
+  <div class="afw3d-field"><label id="afwBfgSizeLbl"></label><select id="afwBfgSize"><option>16</option><option>24</option><option selected>32</option><option>48</option><option>64</option></select></div>
+  <div class="afw3d-field"><label id="afwBfgWidthLbl"></label><select id="afwBfgWidth"><option>512</option><option selected>1024</option><option>2048</option></select></div>
+  <div class="afw3d-field"><label id="afwBfgPadLbl"></label><input type="number" id="afwBfgPad" value="2" min="0" max="16"></div>
+</div>
+
+<div class="afw3d-row">
+  <label style="font-size:.82rem"><input type="checkbox" id="afwBfgBold"> <span id="afwBfgBoldLbl"></span></label>
+  <label style="font-size:.82rem"><input type="checkbox" id="afwBfgItalic"> <span id="afwBfgItalicLbl"></span></label>
+</div>
+
+<div class="afw3d-field"><label id="afwBfgCharsLbl"></label>
+  <textarea id="afwBfgChars">ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?'"()[]+-*/=_@#$%&amp;&lt;&gt;?</textarea>
+</div>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwBfgGo" type="button"></button>
+  <button class="btn sec" id="afwBfgPng" type="button" disabled></button>
+  <button class="btn sec" id="afwBfgFnt" type="button" disabled></button>
+</div>
+<div class="afw3d-row"><span class="afw3d-note" id="afwBfgMeta"></span></div>
+<div class="scroll"><canvas id="afwBfgOut" width="64" height="64"></canvas></div>
+<div class="afw3d-msg" id="afwBfgMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-bfg'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Render a bitmap font atlas and a BMFont .fnt file from any system font. White glyphs on a transparent PNG — ready for Unity, Godot, Phaser, LibGDX and custom engines.',
+   font:'Font',size:'Size (px)',width:'Atlas width',pad:'Padding',bold:'Bold',italic:'Italic',chars:'Characters',go:'Build font',png:'Download PNG',fnt:'Download .fnt',need:'Enter at least one character',done:'Font ready',glyphs:'glyphs'},
+ ja:{intro:'システムフォントからビットマップフォントのアトラスとBMFont形式の.fntを生成します。透明PNGに白い文字——Unity、Godot、Phaser、LibGDX、自作エンジンで使えます。',
+   font:'フォント',size:'サイズ（px）',width:'アトラス幅',pad:'余白',bold:'太字',italic:'斜体',chars:'文字セット',go:'フォントを生成',png:'PNGを保存',fnt:'.fntを保存',need:'文字を1つ以上入力してください',done:'フォント完成',glyphs:'文字'},
+ zh:{intro:'用任意系统字体生成位图字体图集和 BMFont 的 .fnt 文件。透明 PNG 上的白色字形，可直接用于 Unity、Godot、Phaser、LibGDX 和自研引擎。',
+   font:'字体',size:'字号（px）',width:'图集宽度',pad:'间距',bold:'粗体',italic:'斜体',chars:'字符集',go:'生成字体',png:'下载 PNG',fnt:'下载 .fnt',need:'请至少输入一个字符',done:'字体已生成',glyphs:'个字形'}
+}[L]||I.en;
+['Font:font','Size:size','Width:width','Pad:pad','Chars:chars'].forEach(function(x){var p=x.split(':');document.getElementById('afwBfg'+p[0]+'Lbl').textContent=I[p[1]];});
+document.getElementById('afwBfgBoldLbl').textContent=I.bold;
+document.getElementById('afwBfgItalicLbl').textContent=I.italic;
+document.getElementById('afwBfgGo').textContent=I.go;
+document.getElementById('afwBfgPng').textContent=I.png;
+document.getElementById('afwBfgFnt').textContent=I.fnt;
+document.getElementById('afwBfgIntro').textContent=I.intro;
+var msg=document.getElementById('afwBfgMsg'),meta=document.getElementById('afwBfgMeta'),out=document.getElementById('afwBfgOut');
+var pngBtn=document.getElementById('afwBfgPng'),fntBtn=document.getElementById('afwBfgFnt');
+var atlas=null,fntText=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+document.getElementById('afwBfgGo').addEventListener('click',function(){
+  var chars=[];
+  var seen={};
+  Array.from(document.getElementById('afwBfgChars').value).forEach(function(ch){if(!seen[ch]){seen[ch]=1;chars.push(ch);}});
+  if(!chars.length){show(I.need,false);return;}
+  var family=document.getElementById('afwBfgFont').value;
+  var size=parseInt(document.getElementById('afwBfgSize').value,10)||32;
+  var maxW=parseInt(document.getElementById('afwBfgWidth').value,10)||1024;
+  var pad=Math.max(0,parseInt(document.getElementById('afwBfgPad').value,10)||0);
+  var bold=document.getElementById('afwBfgBold').checked;
+  var italic=document.getElementById('afwBfgItalic').checked;
+  var font=(italic?'italic ':'')+(bold?'bold ':'')+size+'px '+family;
+  var m=document.createElement('canvas').getContext('2d');
+  m.font=font;
+  var ascent=Math.ceil(m.measureText('Hg').actualBoundingBoxAscent||size*0.8);
+  var descent=Math.ceil(m.measureText('Hg').actualBoundingBoxDescent||size*0.25);
+  var lineH=ascent+descent+pad*2;
+  var glyphs=chars.map(function(ch){
+    var w=Math.ceil(m.measureText(ch).width);
+    return {ch:ch,w:Math.max(1,w),adv:Math.max(1,w+1)};
+  });
+  glyphs.sort(function(a,b){return b.w-a.w;});
+  var x=pad,y=pad,rowH=0;
+  glyphs.forEach(function(g){
+    if(x+g.w+pad*2>maxW){x=pad;y+=rowH+pad;rowH=0;}
+    g.x=x; g.y=y; x+=g.w+pad+2; rowH=Math.max(rowH,lineH);
+  });
+  var H=y+rowH+pad;
+  var p=1;while(p<H)p*=2;H=p;
+  var W=maxW;
+  var atlasC=document.createElement('canvas'); atlasC.width=W; atlasC.height=H;
+  var ctx=atlasC.getContext('2d');
+  ctx.font=font; ctx.fillStyle='#fff'; ctx.textBaseline='alphabetic';
+  glyphs.forEach(function(g){ctx.fillText(g.ch,g.x+1,g.y+pad+ascent);});
+  atlas=atlasC;
+  var lines=[];
+  lines.push('info face="'+family.replace(/"/g,'')+'" size='+size+' bold='+(bold?1:0)+' italic='+(italic?1:0)+' charset="" unicode=1 stretchH=100 smooth=1 aa=1 padding='+pad+','+pad+','+pad+','+pad+' spacing=1,1 outline=0');
+  lines.push('common lineHeight='+lineH+' base='+(pad+ascent)+' scaleW='+W+' scaleH='+H+' pages=1 packed=0');
+  lines.push('page id=0 file="font.png"');
+  lines.push('chars count='+glyphs.length);
+  glyphs.forEach(function(g){
+    lines.push('char id='+g.ch.codePointAt(0)+' x='+g.x+' y='+g.y+' width='+g.w+' height='+lineH+' xoffset=0 yoffset=0 xadvance='+g.adv+' page=0 chnl=15');
+  });
+  fntText=lines.join('\n');
+  out.width=W; out.height=H;
+  out.getContext('2d').drawImage(atlasC,0,0);
+  meta.textContent=glyphs.length+' '+I.glyphs+' · '+W+' × '+H+' px · line '+lineH+' px';
+  pngBtn.disabled=false; fntBtn.disabled=false;
+  show(I.done+' — '+glyphs.length+' '+I.glyphs+' · '+W+' × '+H,true);
+});
+pngBtn.addEventListener('click',function(){if(!atlas)return;atlas.toBlob(function(b){AFW3D.download(b,'font.png','image/png');});});
+fntBtn.addEventListener('click',function(){if(!fntText)return;AFW3D.download(fntText,'font.fnt','text/plain');});
+})();
+</script>
+</div>

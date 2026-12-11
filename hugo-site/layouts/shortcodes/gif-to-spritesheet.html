@@ -1,0 +1,104 @@
+<div class="afw-tool afw3d afw-g2s" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-g2s canvas{max-width:100%;border-radius:10px;display:block}
+.afw-g2s .scroll{max-height:420px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:.4rem;background:#f8fafc}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwG2sIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwG2sFile" accept="image/gif"><button class="btn" id="afwG2sGo" type="button" disabled></button></div>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwG2sColsLbl"></label><select id="afwG2sCols"><option value="0">Auto</option><option value="4">4</option><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option></select></div>
+  <div class="afw3d-field"><label id="afwG2sPadLbl"></label><input type="number" id="afwG2sPad" value="2" min="0" max="32"></div>
+  <div class="afw3d-field"><label id="afwG2sScaleLbl"></label><select id="afwG2sScale"><option value="1">100%</option><option value="0.5">50%</option><option value="2">200%</option></select></div>
+</div>
+
+<div class="scroll"><canvas id="afwG2sOut" class="afw3d-preview afw3d-checker" width="64" height="64"></canvas></div>
+<div class="afw3d-row">
+  <span class="afw3d-note" id="afwG2sMeta"></span>
+  <button class="btn" id="afwG2sPng" type="button" disabled></button>
+  <button class="btn sec" id="afwG2sJson" type="button" disabled></button>
+</div>
+<div class="afw3d-msg" id="afwG2sMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-g2s'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Decode an animated GIF and lay every frame out on one sprite sheet, with a JSON map for your engine. Frames are composited with the GIF disposal method respected.',
+   cols:'Columns',pad:'Padding (px)',scale:'Scale',go:'Build sprite sheet',png:'Download PNG',json:'Download JSON',need:'Choose a GIF first',done:'Sprite sheet ready',frames:'frames',size:'sheet',bad:'Could not decode this GIF'},
+ ja:{intro:'アニメーションGIFを展開し、全フレームを1枚のスプライトシートに並べます。エンジン用のJSONマップ付き。GIFのディスポーザル方式を反映して合成します。',
+   cols:'列数',pad:'余白（px）',scale:'倍率',go:'スプライトシートを作成',png:'PNGを保存',json:'JSONを保存',need:'先にGIFを選択してください',done:'スプライトシート完成',frames:'フレーム',size:'シート',bad:'このGIFをデコードできませんでした'},
+ zh:{intro:'解码动态 GIF，把所有帧排到一张精灵表上，并生成引擎可用的 JSON 映射。合成时遵循 GIF 的 disposal 规则。',
+   cols:'列数',pad:'间距（px）',scale:'缩放',go:'生成精灵表',png:'下载 PNG',json:'下载 JSON',need:'请先选择 GIF',done:'精灵表已生成',frames:'帧',size:'整表',bad:'无法解码这个 GIF'}
+}[L]||I.en;
+document.getElementById('afwG2sIntro').textContent=I.intro;
+['Cols:cols','Pad:pad','Scale:scale'].forEach(function(x){var k=x.split(':');document.getElementById('afwG2s'+k[0]+'Lbl').textContent=I[k[1]];});
+document.getElementById('afwG2sGo').textContent=I.go;
+document.getElementById('afwG2sPng').textContent=I.png;
+document.getElementById('afwG2sJson').textContent=I.json;
+var file=document.getElementById('afwG2sFile'),go=document.getElementById('afwG2sGo');
+var out=document.getElementById('afwG2sOut'),meta=document.getElementById('afwG2sMeta'),msg=document.getElementById('afwG2sMsg');
+var png=document.getElementById('afwG2sPng'),jsonBtn=document.getElementById('afwG2sJson');
+var atlas=null, sheetMeta=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+file.addEventListener('change',function(){go.disabled=!file.files[0];});
+go.addEventListener('click',async function(){
+  if(!file.files[0]){show(I.need,false);return;}
+  try{
+    show('…',true);
+    var buf=await AFW3D.read(file.files[0]);
+    var G=await AFW3D.gif();
+    var gif=G.parseGIF(buf);
+    var frames=G.decompressFrames(gif,true);
+    if(!frames.length) throw new Error(I.bad);
+    var W=gif.lsd.width,H=gif.lsd.height;
+    var scale=parseFloat(document.getElementById('afwG2sScale').value)||1;
+    var pad=Math.max(0,parseInt(document.getElementById('afwG2sPad').value,10)||0);
+    var cols=parseInt(document.getElementById('afwG2sCols').value,10)||Math.min(8,Math.ceil(Math.sqrt(frames.length)));
+    cols=Math.max(1,Math.min(cols,frames.length));
+    var rows=Math.ceil(frames.length/cols);
+    var fw=Math.round(W*scale),fh=Math.round(H*scale);
+    var sw=cols*fw+(cols+1)*pad, sh=rows*fh+(rows+1)*pad;
+
+    var full=document.createElement('canvas'); full.width=W; full.height=H;
+    var fctx=full.getContext('2d');
+    var patch=document.createElement('canvas'); patch.width=W; patch.height=H;
+    var pctx=patch.getContext('2d');
+    var saved=null, prev=null;
+    var sheet=document.createElement('canvas'); sheet.width=sw; sheet.height=sh;
+    var sctx=sheet.getContext('2d');
+
+    for(var i=0;i<frames.length;i++){
+      var f=frames[i];
+      if(prev){
+        if(prev.disposalType===3 && saved) fctx.putImageData(saved,0,0);
+        else if(prev.disposalType===2) fctx.clearRect(prev.dims.left,prev.dims.top,prev.dims.width,prev.dims.height);
+      }
+      if(f.disposalType===3) saved=fctx.getImageData(0,0,W,H);
+      pctx.clearRect(0,0,W,H);
+      var id=new ImageData(new Uint8ClampedArray(f.patch),f.dims.width,f.dims.height);
+      pctx.putImageData(id,f.dims.left,f.dims.top);
+      fctx.drawImage(patch,0,0);
+      var col=i%cols, row=Math.floor(i/cols);
+      sctx.drawImage(full,0,0,W,H,pad+col*(fw+pad),pad+row*(fh+pad),fw,fh);
+      prev=f;
+    }
+    atlas=sheet;
+    sheetMeta={image:'spritesheet.png',frameWidth:fw,frameHeight:fh,columns:cols,rows:rows,padding:pad,scale:scale,frames:frames.map(function(f,i){
+      return {index:i,x:pad+(i%cols)*(fw+pad),y:pad+Math.floor(i/cols)*(fh+pad),w:fw,h:fh,duration:f.delay||0};
+    })};
+    out.width=sw; out.height=sh;
+    out.getContext('2d').drawImage(sheet,0,0);
+    meta.textContent=frames.length+' '+I.frames+' · '+sw+' × '+sh+' px';
+    png.disabled=false; jsonBtn.disabled=false;
+    show(I.done+' — '+frames.length+' '+I.frames+' · '+sw+' × '+sh,true);
+  }catch(e){show((I.bad+': '+e.message),false);}
+});
+png.addEventListener('click',function(){if(!atlas)return;atlas.toBlob(function(b){AFW3D.download(b,'spritesheet.png','image/png');});});
+jsonBtn.addEventListener('click',function(){if(!sheetMeta)return;AFW3D.download(JSON.stringify(sheetMeta,null,2),'spritesheet.json','application/json');});
+})();
+</script>
+</div>

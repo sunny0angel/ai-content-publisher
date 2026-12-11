@@ -1,0 +1,100 @@
+<div class="afw-tool afw3d afw-stp" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-stp canvas{width:100%;max-width:560px;height:auto;aspect-ratio:1/1;display:block;border-radius:12px}
+.afw-stp .score{font-weight:700;font-size:1.1rem}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwStpIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwStpFile" accept="image/*"></div>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwStpOffsetLbl"></label><input type="range" id="afwStpOffset" min="0" max="100" value="50"><span id="afwStpOffsetV">50%</span></div>
+  <div class="afw3d-field"><label id="afwStpZoomLbl"></label><select id="afwStpZoom"><option value="2">2 × 2</option><option value="3" selected>3 × 3</option><option value="4">4 × 4</option></select></div>
+  <div class="afw3d-field"><label id="afwStpModeLbl"></label><select id="afwStpMode"><option value="repeat">Repeat</option><option value="mirror">Mirror</option></select></div>
+</div>
+
+<canvas id="afwStpOut" class="afw3d-preview afw3d-checker" width="640" height="640"></canvas>
+<div class="afw3d-row">
+  <span class="afw3d-note" id="afwStpScore"></span>
+  <button class="btn" id="afwStpDl" type="button" disabled></button>
+</div>
+<div class="afw3d-msg" id="afwStpMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-stp'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Drop a texture and check whether it tiles without visible seams. Offset the repeat by 50% to bring the edges to the centre, and read the seam score as a quick heuristic.',
+   offset:'Offset',zoom:'Tiling',mode:'Mode',score:'Seam score',dl:'Download preview',need:'Choose an image first',ready:'Seam score',hint:'100 = edges match closely. Below 80 usually shows at tile boundaries.',repeat:'Repeat',mirror:'Mirror'},
+ ja:{intro:'テクスチャを読み込み、継ぎ目なくタイルできるか確認します。オフセットを50%にすると端が中央に来るため、継ぎ目が一目で分かります。スコアは簡易的な目安です。',
+   offset:'オフセット',zoom:'タイル数',mode:'モード',score:'継ぎ目スコア',dl:'プレビューを保存',need:'先に画像を選択してください',ready:'継ぎ目スコア',hint:'100に近いほど端が一致しています。80未満はタイル境界が目立つことが多いです。',repeat:'リピート',mirror:'ミラー'},
+ zh:{intro:'放入贴图，检查平铺时有没有明显接缝。把偏移调到 50%，接缝会移到画面中央；分数是快速判断的启发式指标。',
+   offset:'偏移',zoom:'平铺数量',mode:'模式',score:'接缝分数',dl:'下载预览图',need:'请先选择图片',ready:'接缝分数',hint:'100 表示边缘高度吻合；低于 80 通常在平铺边界会看到接缝。',repeat:'重复',mirror:'镜像'}
+}[L]||I.en;
+document.getElementById('afwStpIntro').textContent=I.intro;
+document.getElementById('afwStpOffsetLbl').textContent=I.offset;
+document.getElementById('afwStpZoomLbl').textContent=I.zoom;
+document.getElementById('afwStpModeLbl').textContent=I.mode;
+document.getElementById('afwStpDl').textContent=I.dl;
+var file=document.getElementById('afwStpFile'),out=document.getElementById('afwStpOut');
+var scoreEl=document.getElementById('afwStpScore'),msg=document.getElementById('afwStpMsg'),dl=document.getElementById('afwStpDl');
+var img=null, score=0;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+function draw(){
+  if(!img) return;
+  var n=parseInt(document.getElementById('afwStpZoom').value,10)||3;
+  var off=parseInt(document.getElementById('afwStpOffset').value,10)/100;
+  var mirror=document.getElementById('afwStpMode').value==='mirror';
+  document.getElementById('afwStpOffsetV').textContent=Math.round(off*100)+'%';
+  var S=out.width, tile=S/n;
+  var ctx=out.getContext('2d');
+  ctx.clearRect(0,0,S,S);
+  ctx.imageSmoothingEnabled=true;
+  var shiftX=-off*tile*2, shiftY=-off*tile*2;
+  for(var y=-2;y<=n+1;y++){
+    for(var x=-2;x<=n+1;x++){
+      ctx.save();
+      var px=x*tile+shiftX, py=y*tile+shiftY;
+      if(mirror){
+        ctx.translate(px+(x%2?tile:0),py+(y%2?tile:0));
+        ctx.scale(x%2?-1:1,y%2?-1:1);
+        ctx.drawImage(img,0,0,tile,tile);
+      }else{
+        ctx.drawImage(img,px,py,tile,tile);
+      }
+      ctx.restore();
+    }
+  }
+  scoreEl.innerHTML=I.score+': <span class="score">'+score+'</span> / 100 — <span style="font-weight:400">'+I.hint+'</span>';
+}
+function seamScore(source){
+  var w=Math.min(256,source.width), h=Math.min(256,source.height);
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  var ctx=c.getContext('2d'); ctx.drawImage(source,0,0,w,h);
+  var d=ctx.getImageData(0,0,w,h).data;
+  var diff=0,n=0;
+  for(var y=0;y<h;y++){
+    var a=(y*w)*4, b=(y*w+w-1)*4;
+    diff+=Math.abs(d[a]-d[b])+Math.abs(d[a+1]-d[b+1])+Math.abs(d[a+2]-d[b+2]); n+=3;
+  }
+  for(var x=0;x<w;x++){
+    var t=x*4, bo=((h-1)*w+x)*4;
+    diff+=Math.abs(d[t]-d[bo])+Math.abs(d[t+1]-d[bo+1])+Math.abs(d[t+2]-d[bo+2]); n+=3;
+  }
+  var avg=diff/n;
+  return Math.max(0,Math.min(100,Math.round(100-avg/255*100)));
+}
+file.addEventListener('change',async function(){
+  if(!file.files[0]) return;
+  try{
+    var c=await AFW3D.imageToCanvas(file.files[0],2048);
+    img=new Image(); img.onload=function(){score=seamScore(img);draw();dl.disabled=false;}; img.src=c.toDataURL('image/png');
+  }catch(e){show(e.message,false);}
+});
+['afwStpOffset','afwStpZoom','afwStpMode'].forEach(function(id){document.getElementById(id).addEventListener('input',draw);document.getElementById(id).addEventListener('change',draw);});
+dl.addEventListener('click',function(){if(!img)return;out.toBlob(function(b){AFW3D.download(b,'tiling-preview.png','image/png');show(I.dl+' ✓',true);});});
+})();
+</script>
+</div>

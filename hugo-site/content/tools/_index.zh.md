@@ -1,8 +1,8 @@
 ---
 title: "免费 AI 与开发者工具"
 date: 2026-11-17
-lastmod: 2026-11-20
-description: "AI 与 API 工具、开发者工具、图片/音频/视频编辑器、日常计算器共 66 款免费浏览器工具。无需注册，数据不出浏览器。"
+lastmod: 2026-12-11
+description: "3D 与游戏素材工具、AI 与 API 工具、开发者工具、图片/音频/视频编辑器、日常计算器共 83 款免费浏览器工具。无需注册，数据不出浏览器。"
 draft: false
 authors: ["AI Forward"]
 ---
@@ -37,6 +37,25 @@ AI Forward 提供的免费浏览器工具。所有工具 100% 在浏览器本地
 - 压缩会把页面重新渲染为图片，文字将无法选中。
 - 盖章签名是视觉签名，不是合规的电子签名。
 - 超过 100 MB 的文件建议在桌面浏览器中处理。
+
+**3D 与游戏开发** — 检查、转换与优化资产
+- [GLB / glTF 查看器](/zh/tools/glb-viewer/) — 三角面、材质、贴图显存、骨骼与扩展
+- [GLB 批量体检](/zh/tools/glb-batch-report/) — 多个模型生成表格并导出 CSV
+- [GLB 瘦身](/zh/tools/glb-optimizer/) — 清理、焊接、缩小贴图、Meshopt
+- [3D 转换器](/zh/tools/3d-converter/) — GLB、glTF、USDZ、FBX、OBJ、STL、PLY
+- [3D 缩略图](/zh/tools/model-thumbnail/) — 按角度渲染干净的 PNG
+- [VRM 角色体检](/zh/tools/vrm-inspector/) — 骨骼、表情、SpringBone 与预算
+- [角色性能预算](/zh/tools/avatar-budget-calculator/) — Quest、移动端、PC VR、Web 目标
+- [HDRI 与 PBR 预览](/zh/tools/hdri-pbr-preview/) — 在真实环境下检查贴图
+- [贴图通道打包](/zh/tools/texture-channel-packer/) — 一键生成 ORM / MRA
+- [无缝贴图预览](/zh/tools/seamless-texture-preview/) — 发布前发现接缝
+- [法线贴图生成](/zh/tools/normal-map-generator/) — 高度图转切线空间法线
+- [GIF 转精灵表](/zh/tools/gif-to-spritesheet/) — 帧与 JSON 映射
+- [精灵表打包](/zh/tools/sprite-sheet-packer/) — 图集与 JSON 帧表
+- [位图字体生成](/zh/tools/bitmap-font-generator/) — BMFont PNG 与 .fnt
+- [音频裁剪与循环](/zh/tools/audio-trimmer/) — 裁剪、淡入淡出、找循环点
+- [伪本地化](/zh/tools/pseudo-localization/) — 翻译前发现 UI 问题
+- [3D 数学转换](/zh/tools/3d-math-converter/) — 欧拉角、四元数、轴角与向量
 
 **对比与差异**
 - [JSON 差异对比](/zh/tools/json-diff/) — 逐字段对比两个 JSON 文档

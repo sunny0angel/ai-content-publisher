@@ -1,8 +1,8 @@
 ---
 title: "無料のAI・開発者向けツール"
 date: 2026-11-17
-lastmod: 2026-11-20
-description: "AI・APIユーティリティ、開発ツール、画像・音声・動画エディタ、日常の計算機まで66種の無料ブラウザツール。登録不要・データはすべてブラウザ内。"
+lastmod: 2026-12-11
+description: "3D・ゲーム素材ツール、AI・APIユーティリティ、開発ツール、画像・音声・動画エディタ、日常の計算機まで83種の無料ブラウザツール。登録不要・データはすべてブラウザ内。"
 draft: false
 authors: ["AI Forward"]
 ---
@@ -37,6 +37,25 @@ AI Forwardの無料ブラウザツール。すべてのツールは100%ブラウ
 - 圧縮はページを画像として再描画するため、文字は選択できなくなります。
 - 押印した署名は視覚的な署名であり、認定された電子署名ではありません。
 - 100MBを超えるファイルはデスクトップブラウザでの利用をおすすめします。
+
+**3D・ゲーム開発** — アセットの検査・変換・最適化
+- [GLB / glTF ビューアー](/ja/tools/glb-viewer/) — 三角形・マテリアル・テクスチャメモリ・ボーン・拡張
+- [GLB一括検査](/ja/tools/glb-batch-report/) — 複数モデルを表にしてCSV出力
+- [GLB最適化](/ja/tools/glb-optimizer/) — 整理・溶接・テクスチャ縮小・Meshopt
+- [3Dコンバーター](/ja/tools/3d-converter/) — GLB・glTF・USDZ・FBX・OBJ・STL・PLY
+- [3Dサムネイル](/ja/tools/model-thumbnail/) — 角度を選んできれいなPNGを書き出し
+- [VRMアバター検査](/ja/tools/vrm-inspector/) — ボーン・表情・スプリングボーン・予算
+- [アバター性能予算](/ja/tools/avatar-budget-calculator/) — Quest・モバイル・PC VR・Webの目安
+- [HDRI＆PBRプレビュー](/ja/tools/hdri-pbr-preview/) — 実環境でマップを確認
+- [テクスチャチャンネルパッカー](/ja/tools/texture-channel-packer/) — ORM / MRAを1クリックで
+- [シームレステクスチャ確認](/ja/tools/seamless-texture-preview/) — 出荷前に継ぎ目を発見
+- [法線マップ生成](/ja/tools/normal-map-generator/) — ハイトマップからタンジェント空間法線
+- [GIF→スプライトシート](/ja/tools/gif-to-spritesheet/) — フレームとJSONマップ
+- [スプライトシートパッカー](/ja/tools/sprite-sheet-packer/) — アトラスとJSONフレームマップ
+- [ビットマップフォント生成](/ja/tools/bitmap-font-generator/) — BMFontのPNGと.fnt
+- [音声トリマー＆ループ](/ja/tools/audio-trimmer/) — カット・フェード・ループ点
+- [疑似ローカライズ](/ja/tools/pseudo-localization/) — 翻訳前にUI崩れを発見
+- [3D数学変換](/ja/tools/3d-math-converter/) — オイラー角・クォータニオン・軸角・ベクトル
 
 **比較・差分**
 - [JSON差分チェッカー](/ja/tools/json-diff/) — 2つのJSON文書をフィールド単位で比較

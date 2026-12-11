@@ -1,8 +1,8 @@
 ---
 title: "Free AI & Developer Tools"
 date: 2026-11-17
-lastmod: 2026-11-20
-description: "66 free browser-based tools: AI and API utilities, developer tools, image/audio/video editors, and everyday calculators. No signup, no data upload — everything runs locally in your browser."
+lastmod: 2026-12-11
+description: "83 free browser-based tools: 3D and game asset utilities, AI and API utilities, developer tools, image/audio/video editors, and everyday calculators. No signup, no data upload — everything runs locally in your browser."
 draft: false
 authors: ["AI Forward"]
 ---
@@ -37,6 +37,25 @@ Free, browser-based tools from AI Forward. Every tool runs 100% locally in your 
 - Compression re-renders pages as images, so text becomes non-selectable.
 - A stamped signature is a visual signature, not a qualified digital signature.
 - Files over 100 MB are best handled on a desktop browser.
+
+**3D & game dev** — inspect, convert and optimize assets
+- [GLB / glTF Viewer](/tools/glb-viewer/) — triangles, materials, texture memory, bones and extensions
+- [GLB Batch Inspector](/tools/glb-batch-report/) — audit a folder of models and export CSV
+- [GLB Optimizer](/tools/glb-optimizer/) — prune, weld, downscale textures, Meshopt
+- [3D Converter](/tools/3d-converter/) — GLB, glTF, USDZ, FBX, OBJ, STL, PLY
+- [3D Model Thumbnail](/tools/model-thumbnail/) — clean PNG renders at a chosen angle
+- [VRM Avatar Inspector](/tools/vrm-inspector/) — bones, expressions, spring bones and budget
+- [Avatar Budget Calculator](/tools/avatar-budget-calculator/) — Quest, mobile, PC VR and Web targets
+- [HDRI & PBR Preview](/tools/hdri-pbr-preview/) — test maps under a real environment
+- [Texture Channel Packer](/tools/texture-channel-packer/) — ORM and MRA in one click
+- [Seamless Texture Preview](/tools/seamless-texture-preview/) — catch seams before they ship
+- [Normal Map Generator](/tools/normal-map-generator/) — height map to tangent-space normals
+- [GIF to Sprite Sheet](/tools/gif-to-spritesheet/) — frames plus a JSON map
+- [Sprite Sheet Packer](/tools/sprite-sheet-packer/) — atlas plus a JSON frame map
+- [Bitmap Font Generator](/tools/bitmap-font-generator/) — BMFont PNG and .fnt
+- [Audio Trimmer & Loop](/tools/audio-trimmer/) — trim, fade and find a loop point
+- [Pseudo-Localization](/tools/pseudo-localization/) — catch UI breaks before translation
+- [3D Math Converter](/tools/3d-math-converter/) — Euler, quaternion, axis-angle and vectors
 
 **Compare & diff**
 - [JSON Diff Checker](/tools/json-diff/) — compare two JSON documents field by field

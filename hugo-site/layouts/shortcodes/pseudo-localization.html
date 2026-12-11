@@ -1,0 +1,112 @@
+<div class="afw-tool afw3d afw-pl10n" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-pl10n textarea{width:100%;min-height:150px;padding:.6rem .7rem;border:1px solid #cbd5e1;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85rem;background:#fff;color:#0f172a}
+.afw-pl10n .cols{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+@media(max-width:700px){.afw-pl10n .cols{grid-template-columns:1fr}}
+.afw-pl10n .stat{font-size:.82rem;color:#64748b}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwPl10nIntro"></p>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwPl10nExpandLbl"></label><input type="range" id="afwPl10nExpand" min="0" max="60" step="5" value="30"><span id="afwPl10nExpandV">30%</span></div>
+  <div class="afw3d-field"><label id="afwPl10nModeLbl"></label><select id="afwPl10nMode"><option value="text">Plain text</option><option value="json">JSON values</option></select></div>
+  <div class="afw3d-field"><label id="afwPl10nWrapLbl"></label><select id="afwPl10nWrap"><option value="1">[ ]</option><option value="0">None</option></select></div>
+</div>
+
+<div class="cols">
+  <div><div class="afw3d-note" id="afwPl10nInLbl"></div><textarea id="afwPl10nIn">Save changes\nDelete 3 items?\nWelcome back, Ada</textarea></div>
+  <div><div class="afw3d-note" id="afwPl10nOutLbl"></div><textarea id="afwPl10nOut" readonly></textarea></div>
+</div>
+
+<div class="afw3d-row">
+  <span class="stat" id="afwPl10nStat"></span>
+  <button class="btn" id="afwPl10nCopy" type="button"></button>
+  <button class="btn sec" id="afwPl10nDl" type="button"></button>
+</div>
+<div class="afw3d-msg" id="afwPl10nMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-pl10n'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Pseudo-localization replaces letters with accented characters, expands strings by 30–40%, and wraps them in brackets. It exposes hardcoded strings, truncation and layout breaks before real translation.',
+   expand:'Expansion',mode:'Input mode',wrap:'Wrapping',in:'Source',out:'Pseudo-localized',copy:'Copy',dl:'Download',stat:'characters',copied:'Copied',bad:'Input is not valid JSON'},
+ ja:{intro:'疑似ローカライズは文字をアクセント付きに置換し、文字列を30〜40%膨らませ、括弧で囲みます。翻訳前に、ハードコードされた文字列・切れ・レイアウト崩れを洗い出せます。',
+   expand:'膨張率',mode:'入力モード',wrap:'囲み',in:'元のテキスト',out:'疑似ローカライズ後',copy:'コピー',dl:'ダウンロード',stat:'文字',copied:'コピーしました',bad:'JSONが不正です'},
+ zh:{intro:'伪本地化会把字母替换成带重音的字符、把字符串膨胀 30–40%，并用括号包起来。它能在真正翻译前暴露硬编码、截断和布局问题。',
+   expand:'膨胀比例',mode:'输入模式',wrap:'包裹',in:'原文',out:'伪本地化结果',copy:'复制',dl:'下载',stat:'字符',copied:'已复制',bad:'JSON 格式无效'}
+}[L]||I.en;
+document.getElementById('afwPl10nIntro').textContent=I.intro;
+document.getElementById('afwPl10nExpandLbl').textContent=I.expand;
+document.getElementById('afwPl10nModeLbl').textContent=I.mode;
+document.getElementById('afwPl10nWrapLbl').textContent=I.wrap;
+document.getElementById('afwPl10nInLbl').textContent=I.in;
+document.getElementById('afwPl10nOutLbl').textContent=I.out;
+document.getElementById('afwPl10nCopy').textContent=I.copy;
+document.getElementById('afwPl10nDl').textContent=I.dl;
+var inp=document.getElementById('afwPl10nIn'),out=document.getElementById('afwPl10nOut');
+var msg=document.getElementById('afwPl10nMsg'),stat=document.getElementById('afwPl10nStat');
+var map={a:'á',b:'ƀ',c:'ç',d:'ð',e:'é',f:'ƒ',g:'ĝ',h:'ĥ',i:'í',j:'ĵ',k:'ķ',l:'ļ',m:'ɱ',n:'ñ',o:'ó',p:'þ',q:'ǫ',r:'ŕ',s:'š',t:'ţ',u:'ú',v:'ṽ',w:'ŵ',x:'ẋ',y:'ý',z:'ž',A:'Á',B:'Ɓ',C:'Ç',D:'Ð',E:'É',F:'Ƒ',G:'Ĝ',H:'Ĥ',I:'Í',J:'Ĵ',K:'Ķ',L:'Ļ',M:'Ṁ',N:'Ñ',O:'Ó',P:'Þ',Q:'Ǫ',R:'Ŕ',S:'Š',T:'Ţ',U:'Ú',V:'Ṽ',W:'Ŵ',X:'Ẋ',Y:'Ý',Z:'Ž'};
+function accent(s){return s.replace(/[A-Za-z]/g,function(c){return map[c]||c;});}
+function expand(s,pct){
+  if(!pct) return s;
+  var words=s.split(/(\s+)/);
+  return words.map(function(w){
+    if(!w.trim()) return w;
+    var target=Math.max(w.length,Math.ceil(w.length*(1+pct/100)));
+    var pad=target-w.length;
+    return w+'·'.repeat(pad);
+  }).join('');
+}
+function wrap(s,on){return on?('[ '+s+' ]'):s;}
+function pseudo(s){
+  var pct=parseInt(document.getElementById('afwPl10nExpand').value,10)||0;
+  var on=document.getElementById('afwPl10nWrap').value==='1';
+  return wrap(expand(accent(s),pct),on);
+}
+function transform(){
+  var pct=parseInt(document.getElementById('afwPl10nExpand').value,10)||0;
+  var on=document.getElementById('afwPl10nWrap').value==='1';
+  var mode=document.getElementById('afwPl10nMode').value;
+  var v=inp.value;
+  var originalLen=v.length, result;
+  if(mode==='json'){
+    try{
+      var obj=JSON.parse(v);
+      var walk=function(x){
+        if(typeof x==='string') return pseudo(x);
+        if(Array.isArray(x)) return x.map(walk);
+        if(x&&typeof x==='object'){var o={};Object.keys(x).forEach(function(k){o[k]=walk(x[k]);});return o;}
+        return x;
+      };
+      result=JSON.stringify(walk(obj),null,2);
+    }catch(e){msg.hidden=false;msg.className='afw3d-msg err';msg.textContent=I.bad+' — '+e.message;out.value='';return;}
+  }else{
+    result=pseudo(v);
+  }
+  out.value=result;
+  var growth=originalLen?Math.round((result.length/originalLen-1)*100):0;
+  stat.textContent=originalLen+' → '+result.length+' '+I.stat+' (+'+growth+'%)';
+  msg.hidden=true;
+}
+['afwPl10nIn','afwPl10nExpand','afwPl10nMode','afwPl10nWrap'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',transform);
+  document.getElementById(id).addEventListener('change',transform);
+});
+document.getElementById('afwPl10nExpand').addEventListener('input',function(){document.getElementById('afwPl10nExpandV').textContent=this.value+'%';});
+document.getElementById('afwPl10nCopy').addEventListener('click',function(){
+  if(!out.value)return;
+  (navigator.clipboard?navigator.clipboard.writeText(out.value):Promise.reject()).then(function(){msg.hidden=false;msg.className='afw3d-msg ok';msg.textContent=I.copied;},function(){out.select();document.execCommand('copy');msg.hidden=false;msg.className='afw3d-msg ok';msg.textContent=I.copied;});
+});
+document.getElementById('afwPl10nDl').addEventListener('click',function(){
+  if(!out.value)return;
+  var isJson=document.getElementById('afwPl10nMode').value==='json';
+  AFW3D.download(out.value,isJson?'pseudo.json':'pseudo.txt',isJson?'application/json':'text/plain');
+});
+transform();
+})();
+</script>
+</div>

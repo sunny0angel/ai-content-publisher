@@ -1,0 +1,139 @@
+<div class="afw-tool afw3d afw-pbr" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-pbr canvas{width:100%;height:420px;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+.afw-pbr .maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.afw-pbr .maps label{font-size:.74rem;color:#64748b;display:block;margin-bottom:.2rem}
+.afw-pbr .maps input{width:100%;font-size:.72rem}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwPbrIntro"></p>
+
+<canvas id="afwPbrCanvas" class="afw3d-canvas"></canvas>
+
+<div class="maps" style="margin-top:.7rem">
+  <div><label id="afwPbrBaseLbl"></label><input type="file" id="afwPbrBase" accept="image/*"></div>
+  <div><label id="afwPbrNormLbl"></label><input type="file" id="afwPbrNorm" accept="image/*"></div>
+  <div><label id="afwPbrRoughLbl"></label><input type="file" id="afwPbrRough" accept="image/*"></div>
+  <div><label id="afwPbrMetalLbl"></label><input type="file" id="afwPbrMetal" accept="image/*"></div>
+  <div><label id="afwPbrAoLbl"></label><input type="file" id="afwPbrAo" accept="image/*"></div>
+  <div><label id="afwPbrHdriLbl"></label><input type="file" id="afwPbrHdri" accept=".hdr"></div>
+</div>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwPbrRoughMulLbl"></label><input type="range" id="afwPbrRoughMul" min="0" max="2" step="0.05" value="1"><span id="afwPbrRoughMulV">1.00</span></div>
+  <div class="afw3d-field"><label id="afwPbrMetalMulLbl"></label><input type="range" id="afwPbrMetalMul" min="0" max="2" step="0.05" value="1"><span id="afwPbrMetalMulV">1.00</span></div>
+  <div class="afw3d-field"><label id="afwPbrExpLbl"></label><input type="range" id="afwPbrExp" min="0.2" max="3" step="0.05" value="1"><span id="afwPbrExpV">1.00</span></div>
+</div>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwPbrDl" type="button"></button>
+  <button class="btn sec" id="afwPbrSpin" type="button"></button>
+  <span class="afw3d-note" id="afwPbrMeta"></span>
+</div>
+<div class="afw3d-msg" id="afwPbrMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-pbr'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Preview a PBR material on a sphere with an HDRI environment. Drop your base color, normal, roughness, metalness and AO maps; everything is decoded in the tab.',
+   base:'Base color',normal:'Normal',rough:'Roughness',metal:'Metalness',ao:'AO',hdri:'HDRI (.hdr)',roughMul:'Roughness ×',metalMul:'Metalness ×',exp:'Exposure',
+   dl:'Download PNG',spin:'Auto-rotate',on:'On',off:'Off',loading:'Loading…',ready:'Material ready',bad:'Could not load this file',needT:'WebGL2 is required for this preview'},
+ ja:{intro:'HDRI環境付きでPBRマテリアルを球体にプレビューします。ベースカラー、法線、ラフネス、メタルネス、AOを読み込めます。処理はすべてタブ内です。',
+   base:'ベースカラー',normal:'法線',rough:'ラフネス',metal:'メタルネス',ao:'AO',hdri:'HDRI（.hdr）',roughMul:'ラフネス ×',metalMul:'メタルネス ×',exp:'露出',
+   dl:'PNGを保存',spin:'自動回転',on:'オン',off:'オフ',loading:'読み込み中…',ready:'マテリアル準備完了',bad:'このファイルを読み込めません',needT:'このプレビューにはWebGL2が必要です'},
+ zh:{intro:'在球体上预览 PBR 材质，可加载 HDRI 环境。放入基础色、法线、粗糙度、金属度和 AO 贴图，全部在标签页内解码。',
+   base:'基础色',normal:'法线',rough:'粗糙度',metal:'金属度',ao:'AO',hdri:'HDRI（.hdr）',roughMul:'粗糙度 ×',metalMul:'金属度 ×',exp:'曝光',
+   dl:'下载 PNG',spin:'自动旋转',on:'开',off:'关',loading:'加载中…',ready:'材质就绪',bad:'无法加载这个文件',needT:'此预览需要 WebGL2'}
+}[L]||I.en;
+document.getElementById('afwPbrIntro').textContent=I.intro;
+['Base:base','Norm:normal','Rough:rough','Metal:metal','Ao:ao','Hdri:hdri'].forEach(function(x){var p=x.split(':');document.getElementById('afwPbr'+p[0]+'Lbl').textContent=I[p[1]];});
+document.getElementById('afwPbrRoughMulLbl').textContent=I.roughMul;
+document.getElementById('afwPbrMetalMulLbl').textContent=I.metalMul;
+document.getElementById('afwPbrExpLbl').textContent=I.exp;
+document.getElementById('afwPbrDl').textContent=I.dl;
+document.getElementById('afwPbrSpin').textContent=I.spin+': '+I.off;
+var canvas=document.getElementById('afwPbrCanvas'),msg=document.getElementById('afwPbrMsg'),meta=document.getElementById('afwPbrMeta');
+var viewer=null,sphere=null,mat=null,pmrem=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+async function init(){
+  try{
+    await AFW3D.three();
+    var T=window.AFWThree, THREE=T.THREE;
+    viewer=AFW3D.setup(canvas,{background:'#0b1220',autoRotate:false,exposure:1});
+    mat=new THREE.MeshStandardMaterial({color:0xcfd8e3,roughness:0.45,metalness:0.1});
+    sphere=new THREE.Mesh(new THREE.SphereGeometry(1,128,96),mat);
+    viewer.scene.add(sphere);
+    viewer.camera.position.set(0,0,3.2);
+    viewer.controls.target.set(0,0,0);
+    viewer.controls.update();
+    viewer.start();
+    pmrem=new THREE.PMREMGenerator(viewer.renderer);
+    meta.textContent=I.ready;
+  }catch(e){show(I.needT,false);}
+}
+function tex(file,color){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file);
+    new window.AFWThree.THREE.TextureLoader().load(url,function(t){
+      t.flipY=false;
+      t.wrapS=t.wrapT=window.AFWThree.THREE.RepeatWrapping;
+      if(color) t.colorSpace=window.AFWThree.THREE.SRGBColorSpace;
+      URL.revokeObjectURL(url); res(t);
+    },undefined,function(){URL.revokeObjectURL(url);rej(new Error('texture'));});
+  });
+}
+async function setMap(key,file,color){
+  if(!mat) return;
+  if(mat[key]){mat[key].dispose();mat[key]=null;}
+  if(file){mat[key]=await tex(file,color);}
+  mat.needsUpdate=true;
+}
+['Base','Norm','Rough','Metal','Ao'].forEach(function(k){
+  document.getElementById('afwPbr'+k).addEventListener('change',async function(){
+    if(!mat) return;
+    try{
+      show(I.loading,true);
+      var key={Base:'map',Norm:'normalMap',Rough:'roughnessMap',Metal:'metalnessMap',Ao:'aoMap'}[k];
+      await setMap(key,this.files[0],k==='Base');
+      if(k==='Ao' && mat.aoMap){mat.aoMapIntensity=1;sphere.geometry.setAttribute('uv1',sphere.geometry.getAttribute('uv'));}
+      show(I.ready,true);
+    }catch(e){show(I.bad,false);}
+  });
+});
+document.getElementById('afwPbrHdri').addEventListener('change',async function(){
+  if(!this.files[0]||!viewer) return;
+  try{
+    show(I.loading,true);
+    var url=URL.createObjectURL(this.files[0]);
+    var t=await new Promise(function(res,rej){new window.AFWThree.RGBELoader().load(url,res,undefined,rej);}).finally(function(){URL.revokeObjectURL(url);});
+    t.mapping=window.AFWThree.THREE.EquirectangularReflectionMapping;
+    var env=pmrem.fromEquirectangular(t).texture;
+    viewer.scene.environment=env;
+    t.dispose();
+    show(I.ready,true);
+  }catch(e){show(I.bad,false);}
+});
+function bindMul(id,label,fn){
+  var el=document.getElementById(id);
+  el.addEventListener('input',function(){document.getElementById(label).textContent=parseFloat(el.value).toFixed(2);fn(parseFloat(el.value));});
+}
+bindMul('afwPbrRoughMul','afwPbrRoughMulV',function(v){if(mat){mat.roughness=v;}});
+bindMul('afwPbrMetalMul','afwPbrMetalMulV',function(v){if(mat){mat.metalness=v;}});
+bindMul('afwPbrExp','afwPbrExpV',function(v){if(viewer){viewer.renderer.toneMappingExposure=v;}});
+document.getElementById('afwPbrSpin').addEventListener('click',function(){
+  if(!viewer)return;
+  viewer.controls.autoRotate=!viewer.controls.autoRotate;
+  this.textContent=I.spin+': '+(viewer.controls.autoRotate?I.on:I.off);
+});
+document.getElementById('afwPbrDl').addEventListener('click',function(){
+  if(!viewer)return;
+  viewer.renderOnce();
+  canvas.toBlob(function(b){AFW3D.download(b,'pbr-preview.png','image/png');show(I.dl+' ✓',true);},'image/png');
+});
+init();
+})();
+</script>
+</div>

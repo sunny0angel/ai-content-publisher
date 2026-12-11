@@ -1,0 +1,112 @@
+<div class="afw-tool afw3d afw-vrm" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-vrm canvas{width:100%;height:440px;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+.afw-vrm .meta{font-size:.86rem;color:#334155;line-height:1.7}
+.afw-vrm .meta b{color:#0f172a}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwVrmIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwVrmFile" accept=".vrm,.glb"></div>
+
+<canvas id="afwVrmCanvas" class="afw3d-canvas"></canvas>
+
+<div class="afw3d-row">
+  <button class="btn sec" id="afwVrmSpin" type="button"></button>
+  <button class="btn sec" id="afwVrmShot" type="button"></button>
+  <button class="btn sec" id="afwVrmJson" type="button" disabled></button>
+</div>
+
+<div class="afw3d-stats" id="afwVrmStats"></div>
+<div class="meta" id="afwVrmMeta"></div>
+<div id="afwVrmWarns"></div>
+<div class="afw3d-msg" id="afwVrmMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-vrm'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Inspect a VRM avatar without uploading it: VRM version, title and author, humanoid bones, expressions, spring bones, triangles, materials and texture memory. VRM 0.x and VRM 1.0 are supported.',
+   spin:'Auto-rotate',shot:'Screenshot',json:'Download report',loading:'Loading VRM…',ready:'VRM loaded',bad:'Could not read this VRM file',
+   version:'VRM version',title:'Title',author:'Author',license:'License',tri:'Triangles',mat:'Materials',tex:'Textures',texmb:'Texture memory',bones:'Humanoid bones',expr:'Expressions',spring:'Spring bones',morph:'Morph targets',anim:'Animations',
+   wTri:'High triangle count for standalone VR. Consider decimation.',wTex:'A texture is larger than 2048 px. Reduce it for Quest-class devices.',wMat:'Many materials increase draw calls on standalone hardware.',wBones:'Many bones can hit skinning limits on mobile chipsets.',notVrm:'This file is a glTF/GLB but not a VRM avatar.'},
+ ja:{intro:'VRMアバターをアップロードせずに検査：VRMバージョン、タイトル・作者、ヒューマノイドボーン、表情、スプリングボーン、三角形数、マテリアル、テクスチャメモリ。VRM 0.xと1.0に対応。',
+   spin:'自動回転',shot:'スクリーンショット',json:'レポートを保存',loading:'VRMを読み込み中…',ready:'VRM読み込み完了',bad:'このVRMを読み込めません',
+   version:'VRMバージョン',title:'タイトル',author:'作者',license:'ライセンス',tri:'三角形数',mat:'マテリアル数',tex:'テクスチャ数',texmb:'テクスチャメモリ',bones:'ヒューマノイドボーン',expr:'表情',spring:'スプリングボーン',morph:'モーフ数',anim:'アニメーション',
+   wTri:'単体VRには三角形数が多めです。削減を検討してください。',wTex:'2048pxを超えるテクスチャがあります。Questクラスでは縮小してください。',wMat:'マテリアルが多いと単体ハードでドローコールが増えます。',wBones:'ボーン数が多いとモバイル向けチップでスキニング上限に達することがあります。',notVrm:'このファイルはglTF/GLBですがVRMではありません。'},
+ zh:{intro:'不上传即可检查 VRM 角色：VRM 版本、标题与作者、人形骨骼、表情、SpringBone、三角面、材质和贴图显存。支持 VRM 0.x 与 VRM 1.0。',
+   spin:'自动旋转',shot:'截图',json:'下载报告',loading:'正在加载 VRM…',ready:'VRM 加载完成',bad:'无法读取这个 VRM 文件',
+   version:'VRM 版本',title:'标题',author:'作者',license:'许可',tri:'三角面数',mat:'材质数',tex:'贴图数',texmb:'贴图显存',bones:'人形骨骼',expr:'表情',spring:'SpringBone',morph:'Morph 数',anim:'动画',
+   wTri:'三角面数对一体机 VR 偏高，建议减面。',wTex:'有贴图超过 2048 px，Quest 级设备请缩小。',wMat:'材质过多会增加一体机的 draw call。',wBones:'骨骼数偏多，可能触及移动芯片的蒙皮上限。',notVrm:'这是 glTF/GLB 文件，但不是 VRM 角色。'}
+}[L]||I.en;
+document.getElementById('afwVrmIntro').textContent=I.intro;
+document.getElementById('afwVrmSpin').textContent=I.spin;
+document.getElementById('afwVrmShot').textContent=I.shot;
+document.getElementById('afwVrmJson').textContent=I.json;
+var file=document.getElementById('afwVrmFile'),canvas=document.getElementById('afwVrmCanvas');
+var msg=document.getElementById('afwVrmMsg'),statsEl=document.getElementById('afwVrmStats'),metaEl=document.getElementById('afwVrmMeta'),warnEl=document.getElementById('afwVrmWarns');
+var jsonBtn=document.getElementById('afwVrmJson');
+var viewer=null,report=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+function card(label,val){return '<div class="afw3d-stat"><b>'+val+'</b><span>'+label+'</span></div>';}
+file.addEventListener('change',async function(){
+  if(!file.files[0])return;
+  try{
+    show(I.loading,true);
+    if(viewer){viewer.dispose();viewer=null;}
+    await AFW3D.three();
+    var buf=await AFW3D.read(file.files[0]);
+    var gltf=await window.AFWThree.loadVRM(buf);
+    var vrm=gltf.userData.vrm;
+    if(!vrm){show(I.notVrm,false);return;}
+    try{if(window.AFWThree.VRMUtils&&vrm.meta&&!vrm.meta.metaVersion)window.AFWThree.VRMUtils.rotateVRM0(vrm);}catch(e){}
+    var s=AFW3D.stats({scene:vrm.scene,animations:gltf.animations||[],gltf:gltf,buffer:buf});
+    var meta=vrm.meta||{};
+    var version=meta.metaVersion?('VRM '+meta.metaVersion):(meta.title!==undefined?'VRM 0.x':'VRM');
+    var title=meta.name||meta.title||'—';
+    var author=meta.authors?meta.authors.join(', '):(meta.author||'—');
+    var license=meta.licenseUrl||meta.licenseName||meta.otherLicenseUrl||'—';
+    var bones=vrm.humanoid&&vrm.humanoid.humanBones?Object.keys(vrm.humanoid.humanBones).length:0;
+    var expr=0,exprNames=[];
+    if(vrm.expressionManager&&vrm.expressionManager.expressions){expr=vrm.expressionManager.expressions.length;exprNames=vrm.expressionManager.expressions.map(function(e){return e.expressionName||e.name;}).filter(Boolean);}
+    else if(vrm.blendShapeProxy&&vrm.blendShapeProxy.blendShapeGroups){expr=vrm.blendShapeProxy.blendShapeGroups.length;}
+    var spring=0;
+    try{
+      if(vrm.springBoneManager){
+        if(vrm.springBoneManager.joints)spring=vrm.springBoneManager.joints.size||vrm.springBoneManager.joints.length||0;
+        else if(vrm.springBoneManager.springBones)spring=vrm.springBoneManager.springBones.length;
+      }
+    }catch(e){}
+    report={version:version,title:title,author:author,license:license,stats:s,humanoidBones:bones,expressions:expr,expressionNames:exprNames,springBones:spring};
+    statsEl.innerHTML=card(I.tri,AFW3D.num(s.triangles))+card(I.mat,AFW3D.num(s.materials))+card(I.tex,AFW3D.num(s.textures))+card(I.texmb,s.textureMB.toFixed(2)+' MB')+card(I.bones,AFW3D.num(bones))+card(I.expr,AFW3D.num(expr))+card(I.spring,AFW3D.num(spring))+card(I.morph,AFW3D.num(s.morphTargets));
+    metaEl.innerHTML='<b>'+I.version+':</b> '+version+'<br><b>'+I.title+':</b> '+title+'<br><b>'+I.author+':</b> '+author+'<br><b>'+I.license+':</b> '+license;
+    var w=[];
+    if(s.triangles>70000)w.push(I.wTri);
+    if(s.images.some(function(x){return Math.max(x.w,x.h)>2048;}))w.push(I.wTex);
+    if(s.materials>8)w.push(I.wMat);
+    if(bones>150)w.push(I.wBones);
+    warnEl.innerHTML=w.map(function(x){return '<div class="warn" style="font-size:.82rem;padding:.4rem .6rem;border-left:3px solid #f59e0b;background:#fffbeb;color:#92400e;margin:.3rem 0;border-radius:4px">'+x+'</div>';}).join('');
+    viewer=AFW3D.setup(canvas,{background:'#0b1220',autoRotate:false});
+    viewer.scene.add(vrm.scene);
+    viewer.frame(vrm.scene);
+    viewer.start();
+    jsonBtn.disabled=false;
+    show(I.ready,true);
+    setTimeout(function(){msg.hidden=true;},1500);
+  }catch(e){show(I.bad+' ('+e.message+')',false);}
+});
+document.getElementById('afwVrmSpin').addEventListener('click',function(){
+  if(!viewer)return;
+  viewer.controls.autoRotate=!viewer.controls.autoRotate;
+  this.textContent=I.spin+': '+(viewer.controls.autoRotate?'ON':'OFF');
+});
+document.getElementById('afwVrmShot').addEventListener('click',function(){
+  if(!viewer)return;
+  viewer.renderOnce();
+  canvas.toBlob(function(b){AFW3D.download(b,'vrm-preview.png','image/png');},'image/png');
+});
+jsonBtn.addEventListener('click',function(){if(!report)return;AFW3D.download(JSON.stringify(report,null,2),'vrm-report.json','application/json');});
+})();
+</script>
+</div>

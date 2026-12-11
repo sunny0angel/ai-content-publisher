@@ -1,0 +1,97 @@
+<div class="afw-tool afw3d afw-nmg" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-nmg canvas{max-width:420px;width:100%;height:auto;aspect-ratio:1/1;border-radius:10px}
+.afw-nmg .pair{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwNmgIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwNmgFile" accept="image/*"><button class="btn" id="afwNmgGo" type="button" disabled></button></div>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwNmgStrengthLbl"></label><input type="range" id="afwNmgStrength" min="1" max="10" step="0.5" value="3"><span id="afwNmgStrengthV">3</span></div>
+  <div class="afw3d-field"><label id="afwNmgFlipLbl"></label><select id="afwNmgFlip"><option value="0">OpenGL (+Y)</option><option value="1">DirectX (−Y)</option></select></div>
+  <div class="afw3d-field"><label id="afwNmgSizeLbl"></label><select id="afwNmgSize"><option value="512">512</option><option value="1024" selected>1024</option><option value="2048">2048</option><option value="0">Original</option></select></div>
+</div>
+
+<div class="pair">
+  <div><div class="afw3d-note" id="afwNmgSrcLbl"></div><canvas id="afwNmgSrc" class="afw3d-preview" width="256" height="256"></canvas></div>
+  <div><div class="afw3d-note" id="afwNmgOutLbl"></div><canvas id="afwNmgOut" class="afw3d-preview" width="256" height="256"></canvas></div>
+</div>
+<div class="afw3d-row"><span class="afw3d-note" id="afwNmgMeta"></span></div>
+<div class="afw3d-msg" id="afwNmgMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-nmg'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Turn a grayscale height map into a tangent-space normal map in the browser. Edges wrap around, so the result stays seamless when tiled.',
+   strength:'Strength',flip:'Normal convention',size:'Output size',go:'Generate normal map',src:'Height map',out:'Normal map',need:'Choose a height map first',done:'Normal map ready',meta:'Tangent-space normal map (8-bit PNG).'},
+ ja:{intro:'グレースケールのハイトマップからタンジェント空間の法線マップをブラウザ内で生成します。端はラップするため、タイルしても継ぎ目が出にくい設定です。',
+   strength:'強さ',flip:'法線の規約',size:'出力サイズ',go:'法線マップを生成',src:'ハイトマップ',out:'法線マップ',need:'先にハイトマップを選択してください',done:'法線マップ完成',meta:'タンジェント空間の法線マップ（8ビットPNG）。'},
+ zh:{intro:'在浏览器内把灰度高度图转换成切线空间法线贴图。边缘按环绕处理，平铺时不会出现接缝。',
+   strength:'强度',flip:'法线约定',size:'输出尺寸',go:'生成法线贴图',src:'高度图',out:'法线贴图',need:'请先选择高度图',done:'法线贴图已生成',meta:'切线空间法线贴图（8 位 PNG）。'}
+}[L]||I.en;
+document.getElementById('afwNmgIntro').textContent=I.intro;
+document.getElementById('afwNmgStrengthLbl').textContent=I.strength;
+document.getElementById('afwNmgFlipLbl').textContent=I.flip;
+document.getElementById('afwNmgSizeLbl').textContent=I.size;
+document.getElementById('afwNmgGo').textContent=I.go;
+document.getElementById('afwNmgSrcLbl').textContent=I.src;
+document.getElementById('afwNmgOutLbl').textContent=I.out;
+document.getElementById('afwNmgMeta').textContent=I.meta;
+var file=document.getElementById('afwNmgFile'),go=document.getElementById('afwNmgGo');
+var src=document.getElementById('afwNmgSrc'),out=document.getElementById('afwNmgOut');
+var str=document.getElementById('afwNmgStrength'),msg=document.getElementById('afwNmgMsg');
+var srcCanvas=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+str.addEventListener('input',function(){document.getElementById('afwNmgStrengthV').textContent=str.value;});
+file.addEventListener('change',async function(){
+  if(!file.files[0]) return;
+  try{
+    var max=parseInt(document.getElementById('afwNmgSize').value,10)||null;
+    srcCanvas=await AFW3D.imageToCanvas(file.files[0],max);
+    src.width=srcCanvas.width; src.height=srcCanvas.height;
+    src.getContext('2d').drawImage(srcCanvas,0,0);
+    go.disabled=false;
+  }catch(e){show(e.message,false);}
+});
+go.addEventListener('click',function(){
+  if(!srcCanvas){show(I.need,false);return;}
+  try{
+    var w=srcCanvas.width,h=srcCanvas.height;
+    var sd=srcCanvas.getContext('2d').getImageData(0,0,w,h).data;
+    var height=new Float32Array(w*h);
+    for(var i=0;i<w*h;i++){height[i]=(sd[i*4]*0.299+sd[i*4+1]*0.587+sd[i*4+2]*0.114)/255;}
+    var s=parseFloat(str.value)||3;
+    var flip=document.getElementById('afwNmgFlip').value==='1';
+    out.width=w; out.height=h;
+    var octx=out.getContext('2d');
+    var od=octx.createImageData(w,h);
+    function H(x,y){x=(x+w)%w;y=(y+h)%h;return height[y*w+x];}
+    for(var y=0;y<h;y++){
+      for(var x=0;x<w;x++){
+        var tl=H(x-1,y-1),t=H(x,y-1),tr=H(x+1,y-1);
+        var l=H(x-1,y),r=H(x+1,y);
+        var bl=H(x-1,y+1),b=H(x,y+1),br=H(x+1,y+1);
+        var dx=(tr+2*r+br)-(tl+2*l+bl);
+        var dy=(bl+2*b+br)-(tl+2*t+tr);
+        if(flip) dy=-dy;
+        var nx=-dx*s, ny=-dy*s, nz=1;
+        var len=Math.sqrt(nx*nx+ny*ny+nz*nz)||1;
+        nx/=len; ny/=len; nz/=len;
+        var p=(y*w+x)*4;
+        od.data[p]=Math.round((nx*0.5+0.5)*255);
+        od.data[p+1]=Math.round((ny*0.5+0.5)*255);
+        od.data[p+2]=Math.round((nz*0.5+0.5)*255);
+        od.data[p+3]=255;
+      }
+    }
+    octx.putImageData(od,0,0);
+    out.toBlob(function(blob){AFW3D.download(blob,'normal-map.png','image/png');show(I.done+' — '+w+' × '+h+' · '+AFW3D.bytes(blob.size),true);},'image/png');
+  }catch(e){show(e.message,false);}
+});
+})();
+</script>
+</div>

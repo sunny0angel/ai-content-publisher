@@ -1,0 +1,93 @@
+<div class="afw-tool afw3d afw-ssp" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-ssp canvas{max-width:100%;border-radius:10px;display:block}
+.afw-ssp .scroll{max-height:400px;overflow:auto;border:1px solid #e2e8f0;border-radius:10px;padding:.4rem;background:#f8fafc}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwSspIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwSspFiles" accept="image/*" multiple><button class="btn" id="afwSspGo" type="button" disabled></button></div>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwSspWidthLbl"></label><select id="afwSspWidth"><option value="1024">1024</option><option value="2048" selected>2048</option><option value="4096">4096</option></select></div>
+  <div class="afw3d-field"><label id="afwSspPadLbl"></label><input type="number" id="afwSspPad" value="2" min="0" max="32"></div>
+  <div class="afw3d-field"><label id="afwSspPotLbl"></label><select id="afwSspPot"><option value="1">Yes</option><option value="0">No</option></select></div>
+</div>
+
+<div class="scroll"><canvas id="afwSspOut" class="afw3d-preview afw3d-checker" width="64" height="64"></canvas></div>
+<div class="afw3d-row">
+  <span class="afw3d-note" id="afwSspMeta"></span>
+  <button class="btn" id="afwSspPng" type="button" disabled></button>
+  <button class="btn sec" id="afwSspJson" type="button" disabled></button>
+</div>
+<div class="afw3d-msg" id="afwSspMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-ssp'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Combine loose sprites into one atlas with a shelf packer. Export a PNG plus a JSON frame map (name, x, y, width, height) for your engine.',
+   width:'Max width',pad:'Padding (px)',pot:'Power of two',go:'Pack atlas',png:'Download PNG',json:'Download JSON',need:'Choose at least two images',done:'Atlas ready',fill:'Fill',sprites:'sprites',tooWide:'A sprite was wider than the atlas and has been scaled down.'},
+ ja:{intro:'バラバラのスプライトを棚型パッカーで1枚のアトラスにまとめます。PNGと、エンジン用のJSON（名前・x・y・幅・高さ）を出力します。',
+   width:'最大幅',pad:'余白（px）',pot:'2の累乗',go:'アトラスを作成',png:'PNGを保存',json:'JSONを保存',need:'画像を2枚以上選択してください',done:'アトラス完成',fill:'占有率',sprites:'スプライト',tooWide:'最大幅を超えたスプライトは縮小されました。'},
+ zh:{intro:'用货架算法把散图打包成一张图集，导出 PNG 和引擎可用的 JSON 帧表（名称、x、y、宽、高）。',
+   width:'最大宽度',pad:'间距（px）',pot:'2 的幂',go:'打包图集',png:'下载 PNG',json:'下载 JSON',need:'请至少选择两张图片',done:'图集已生成',fill:'占用率',sprites:'张',tooWide:'有图片超过图集宽度，已自动缩小。'}
+}[L]||I.en;
+document.getElementById('afwSspIntro').textContent=I.intro;
+document.getElementById('afwSspWidthLbl').textContent=I.width;
+document.getElementById('afwSspPadLbl').textContent=I.pad;
+document.getElementById('afwSspPotLbl').textContent=I.pot;
+document.getElementById('afwSspGo').textContent=I.go;
+document.getElementById('afwSspPng').textContent=I.png;
+document.getElementById('afwSspJson').textContent=I.json;
+var files=document.getElementById('afwSspFiles'),go=document.getElementById('afwSspGo');
+var out=document.getElementById('afwSspOut'),meta=document.getElementById('afwSspMeta'),msg=document.getElementById('afwSspMsg');
+var png=document.getElementById('afwSspPng'),jsonBtn=document.getElementById('afwSspJson');
+var atlas=null,map=null;
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+files.addEventListener('change',function(){go.disabled=files.files.length<2;});
+go.addEventListener('click',async function(){
+  if(files.files.length<2){show(I.need,false);return;}
+  try{
+    show('…',true);
+    var maxW=parseInt(document.getElementById('afwSspWidth').value,10)||2048;
+    var pad=Math.max(0,parseInt(document.getElementById('afwSspPad').value,10)||0);
+    var pot=document.getElementById('afwSspPot').value==='1';
+    var list=[];
+    for(var i=0;i<files.files.length;i++){
+      var f=files.files[i];
+      var c=await AFW3D.imageToCanvas(f,2048);
+      var w=c.width,h=c.height;
+      if(w+pad*2>maxW){var s=(maxW-pad*2)/w;w=Math.max(1,Math.round(w*s));h=Math.max(1,Math.round(h*s));}
+      list.push({name:f.name,w:w,h:h,c:c});
+    }
+    list.sort(function(a,b){return b.h-a.h||b.w-a.w;});
+    var x=pad,y=pad,rowH=0,used=0;
+    list.forEach(function(it){
+      if(x+it.w+pad>maxW){x=pad;y+=rowH+pad;rowH=0;}
+      it.x=x; it.y=y;
+      x+=it.w+pad; rowH=Math.max(rowH,it.h);
+      used+=it.w*it.h;
+    });
+    var H=y+rowH+pad;
+    if(pot){var p=1;while(p<H)p*=2;H=p;}
+    var W=maxW;
+    var sheet=document.createElement('canvas'); sheet.width=W; sheet.height=H;
+    var ctx=sheet.getContext('2d');
+    list.forEach(function(it){ctx.drawImage(it.c,0,0,it.c.width,it.c.height,it.x,it.y,it.w,it.h);});
+    atlas=sheet;
+    map={image:'atlas.png',width:W,height:H,frames:list.map(function(it){return {name:it.name,x:it.x,y:it.y,w:it.w,h:it.h};})};
+    out.width=W; out.height=H;
+    out.getContext('2d').drawImage(sheet,0,0);
+    var fill=(used/(W*H)*100).toFixed(1);
+    meta.textContent=list.length+' '+I.sprites+' · '+W+' × '+H+' · '+I.fill+' '+fill+'%';
+    png.disabled=false; jsonBtn.disabled=false;
+    show(I.done+' — '+list.length+' '+I.sprites+' · '+W+' × '+H+' · '+fill+'%',true);
+  }catch(e){show(e.message,false);}
+});
+png.addEventListener('click',function(){if(!atlas)return;atlas.toBlob(function(b){AFW3D.download(b,'atlas.png','image/png');});});
+jsonBtn.addEventListener('click',function(){if(!map)return;AFW3D.download(JSON.stringify(map,null,2),'atlas.json','application/json');});
+})();
+</script>
+</div>

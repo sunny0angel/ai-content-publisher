@@ -425,3 +425,27 @@
   background: #3b2f14;
   color: #fcd34d;
 }
+/* 3D & game dev tools */
+.afw3d{max-width:840px;margin:1.5rem 0;font-family:inherit}
+.afw3d-canvas{width:100%;height:400px;display:block;border-radius:12px;background:#0f172a;touch-action:none}
+.afw3d-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.7rem 0}
+.afw3d-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.65rem;margin:.8rem 0}
+.afw3d-field label{display:block;font-size:.78rem;color:#64748b;margin-bottom:.2rem}
+.afw3d-field input,.afw3d-field select{width:100%;padding:.45rem .55rem;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;background:#fff;color:#0f172a}
+.afw3d-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem;margin:1rem 0}
+.afw3d-stat{padding:.55rem .7rem;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.afw3d-stat b{display:block;font-size:1.05rem;line-height:1.3}
+.afw3d-stat span{font-size:.74rem;color:#64748b}
+.afw3d-msg{margin:.7rem 0;padding:.55rem .85rem;border-radius:8px;font-size:.86rem}
+.afw3d-msg.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.afw3d-msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.afw3d-note{font-size:.8rem;color:#64748b;line-height:1.6}
+.afw3d-preview{max-width:100%;border-radius:10px;border:1px solid #e2e8f0;display:block}
+.afw3d-checker{background-color:#fff;background-image:linear-gradient(45deg,#e2e8f0 25%,transparent 25%),linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e8f0 75%),linear-gradient(-45deg,transparent 75%,#e2e8f0 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.afw3d-canvas.afw3d-checker{background-color:#f1f5f9}
+.afw3d-size-warn{margin:.5rem 0;padding:.5rem .75rem;border:1px solid #fde68a;border-radius:8px;background:#fffbeb;font-size:.8rem;color:#92400e}
+[data-bs-theme="dark"] .afw3d-stat{background:#1e293b;border-color:#334155}
+[data-bs-theme="dark"] .afw3d-field input,[data-bs-theme="dark"] .afw3d-field select{background:#0f172a;border-color:#334155;color:#e2e8f0}
+[data-bs-theme="dark"] .afw3d-preview{border-color:#334155}
+[data-bs-theme="dark"] .afw3d-msg.ok{background:#064e3b;color:#a7f3d0;border-color:#065f46}
+[data-bs-theme="dark"] .afw3d-msg.err{background:#450a0a;color:#fecaca;border-color:#7f1d1d}

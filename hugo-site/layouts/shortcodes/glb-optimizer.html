@@ -1,0 +1,114 @@
+<div class="afw-tool afw3d afw-opt" data-lang="{{ .Page.Lang }}">
+<style>
+.afw-opt .bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:.5rem 0}
+.afw-opt .bar i{display:block;height:100%;background:#2563eb;width:0}
+</style>
+<script src="/js/afw-3d.js" defer></script>
+
+<p class="afw3d-note" id="afwOptIntro"></p>
+<div class="afw3d-row"><input type="file" id="afwOptFile" accept=".glb,.gltf"></div>
+
+<div class="afw3d-grid">
+  <div class="afw3d-field"><label id="afwOptTexLbl"></label>
+    <select id="afwOptTex">
+      <option value="0">Keep original</option>
+      <option value="4096">4096 px</option>
+      <option value="2048">2048 px</option>
+      <option value="1024" selected>1024 px</option>
+      <option value="512">512 px</option>
+    </select>
+  </div>
+  <div class="afw3d-field"><label id="afwOptCompLbl"></label>
+    <select id="afwOptComp">
+      <option value="meshopt" selected>Meshopt + quantization</option>
+      <option value="none">None</option>
+    </select>
+  </div>
+  <div class="afw3d-field"><label id="afwOptFlattenLbl"></label>
+    <select id="afwOptFlatten"><option value="0">Keep hierarchy</option><option value="1">Flatten meshes</option></select>
+  </div>
+  <div class="afw3d-field"><label id="afwOptResampleLbl"></label>
+    <select id="afwOptResample"><option value="1">Resample animations</option><option value="0">Keep keyframes</option></select>
+  </div>
+</div>
+
+<div class="afw3d-row">
+  <button class="btn" id="afwOptGo" type="button" disabled></button>
+</div>
+
+<div class="bar"><i id="afwOptBar"></i></div>
+<div class="afw3d-stats" id="afwOptStats"></div>
+<div class="afw3d-note" id="afwOptNote"></div>
+<div class="afw3d-msg" id="afwOptMsg" hidden></div>
+
+<script>
+(function(){
+var root=document.querySelector('.afw-opt'); if(!root) return;
+var L=root.getAttribute('data-lang')||'en';
+var I={
+ en:{intro:'Shrink a GLB in the browser: remove duplicate data, prune unused nodes, weld vertices, downscale textures and apply Meshopt compression. Draco and KTX2 inputs are decoded first.',
+   tex:'Max texture size',comp:'Geometry compression',flatten:'Scene structure',resample:'Animation keys',go:'Optimize GLB',loading:'Loading model…',working:'Optimizing…',ready:'Optimized GLB downloaded',
+   bad:'Could not optimize this file',none:'No reduction at these settings — nothing was downloaded. Lower the texture size or enable Meshopt.',before:'Before',after:'After',saved:'Saved',texres:'Textures resized',
+   note:'Meshopt requires EXT_meshopt_compression support. Three.js, Babylon.js and many engines support it; some Unity and Unreal importers do not. Test in your target engine.',
+   flattenNote:'Flattening merges static meshes and breaks skinned hierarchies. Use it for props and environments, not characters.'},
+ ja:{intro:'GLBをブラウザ内で軽量化：重複削除、未使用ノードの整理、頂点の溶接、テクスチャ縮小、Meshopt圧縮。DracoとKTX2の入力は先にデコードします。',
+   tex:'テクスチャ最大サイズ',comp:'ジオメトリ圧縮',flatten:'シーン構造',resample:'アニメーションキー',go:'GLBを最適化',loading:'モデルを読み込み中…',working:'最適化中…',ready:'最適化したGLBを保存しました',
+   bad:'このファイルを最適化できません',none:'この設定では小さくなりません——ダウンロードは行っていません。テクスチャサイズを下げるかMeshoptを有効にしてください。',before:'前',after:'後',saved:'削減',texres:'縮小したテクスチャ',
+   note:'MeshoptはEXT_meshopt_compression対応が必要です。Three.jsやBabylon.jsは対応しますが、Unity/Unrealの一部インポーターは非対応です。必ず対象エンジンで確認してください。',
+   flattenNote:'フラット化は静的メッシュを統合し、スキン階層を壊します。小物や環境向けで、キャラクターには使わないでください。'},
+ zh:{intro:'在浏览器内给 GLB 瘦身：去重、清理未使用节点、焊接顶点、缩小贴图、应用 Meshopt 压缩。Draco 和 KTX2 输入会先解码。',
+   tex:'贴图最大尺寸',comp:'几何压缩',flatten:'场景结构',resample:'动画关键帧',go:'优化 GLB',loading:'正在加载模型…',working:'正在优化…',ready:'优化后的 GLB 已下载',
+   bad:'无法优化这个文件',none:'当前设置下没有变小——未执行下载。请降低贴图尺寸或启用 Meshopt。',before:'优化前',after:'优化后',saved:'节省',texres:'缩小的贴图',
+   note:'Meshopt 需要引擎支持 EXT_meshopt_compression。Three.js、Babylon.js 等支持，部分 Unity/Unreal 导入器不支持，请在目标引擎中验证。',
+   flattenNote:'扁平化会合并静态网格并破坏骨骼层级，适合道具和场景，不要用于角色。'}
+}[L]||I.en;
+document.getElementById('afwOptIntro').textContent=I.intro;
+document.getElementById('afwOptTexLbl').textContent=I.tex;
+document.getElementById('afwOptCompLbl').textContent=I.comp;
+document.getElementById('afwOptFlattenLbl').textContent=I.flatten;
+document.getElementById('afwOptResampleLbl').textContent=I.resample;
+document.getElementById('afwOptGo').textContent=I.go;
+document.getElementById('afwOptNote').textContent=I.note;
+var file=document.getElementById('afwOptFile'),go=document.getElementById('afwOptGo');
+var msg=document.getElementById('afwOptMsg'),statsEl=document.getElementById('afwOptStats'),bar=document.getElementById('afwOptBar');
+function show(t,ok){msg.hidden=false;msg.className='afw3d-msg '+(ok?'ok':'err');msg.textContent=t;}
+function card(label,val){return '<div class="afw3d-stat"><b>'+val+'</b><span>'+label+'</span></div>';}
+file.addEventListener('change',function(){go.disabled=!file.files[0];});
+document.getElementById('afwOptFlatten').addEventListener('change',function(){
+  document.getElementById('afwOptNote').textContent=this.value==='1'?I.flattenNote:I.note;
+});
+go.addEventListener('click',async function(){
+  if(!file.files[0])return;
+  var original=file.files[0];
+  try{
+    show(I.loading,true); bar.style.width='15%';
+    await AFW3D.three();
+    var loaded=await AFW3D.loadModel(original);
+    bar.style.width='35%';
+    var T=window.AFWThree;
+    var exporter=new T.GLTFExporter();
+    var base=await exporter.parseAsync(loaded.scene,{binary:true,animations:loaded.animations||[],onlyVisible:false,embedImages:true});
+    bar.style.width='55%';
+    show(I.working,true);
+    await AFW3D.optimize();
+    var maxTexture=parseInt(document.getElementById('afwOptTex').value,10)||0;
+    var r=await window.AFWOptimize.run(base,{
+      maxTexture:maxTexture,
+      compress:document.getElementById('afwOptComp').value,
+      flatten:document.getElementById('afwOptFlatten').value==='1',
+      resample:document.getElementById('afwOptResample').value==='1',
+      dedup:true,prune:true,weld:true
+    });
+    bar.style.width='100%';
+    statsEl.innerHTML=card(I.before,AFW3D.bytes(original.size))+card(I.after,AFW3D.bytes(r.after))+card(I.saved,Math.max(0,Math.round((1-r.after/original.size)*100))+'%')+card(I.texres,AFW3D.num(r.resized));
+    if(r.after>=original.size){
+      show(I.none,false);
+      return;
+    }
+    AFW3D.download(r.data,'optimized.glb','model/gltf-binary');
+    show(I.ready+' — '+AFW3D.bytes(original.size)+' → '+AFW3D.bytes(r.after),true);
+  }catch(e){bar.style.width='0';show(I.bad+' ('+e.message+')',false);}
+});
+})();
+</script>
+</div>
