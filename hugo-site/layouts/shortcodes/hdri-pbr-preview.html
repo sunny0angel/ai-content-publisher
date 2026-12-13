@@ -133,7 +133,7 @@ document.getElementById('afwPbrDl').addEventListener('click',function(){
   viewer.renderOnce();
   canvas.toBlob(function(b){AFW3D.download(b,'pbr-preview.png','image/png');show(I.dl+' ✓',true);},'image/png');
 });
-init();
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
 })();
 </script>
 </div>
