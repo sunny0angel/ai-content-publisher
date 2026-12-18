@@ -8,8 +8,8 @@ url = "/"
 {{< showcase-section
   title="AI Forward"
   subtitle="Free Browser Tools & Practical AI Guides"
-  description="83 free tools for PDF, 3D, game assets, developers, images, audio, video and everyday math — all running locally in your browser with no uploads and no signup — plus practical guides on AI for business and HR."
-  button_text="Explore 83 Tools"
+  description="84 free tools for PDF, OCR, 3D, game assets, developers, images, audio, video and everyday math — all running locally in your browser with no uploads and no signup — plus practical guides on AI for business and HR."
+  button_text="Explore 84 Tools"
   button_url="/tools/"
   imgSrc="/images/profile-hero.jpg"
   imgWidth="400"
@@ -23,7 +23,7 @@ url = "/"
 {{< /showcase-section >}}
 
 {{< stats-section >}}
-    {{< stat-item value="83" label="Free Tools" >}}
+    {{< stat-item value="84" label="Free Tools" >}}
     {{< stat-item value="3" label="Languages (EN/JA/ZH)" >}}
     {{< stat-item value="0" label="Uploads" >}}
     {{< stat-item value="100%" label="Local Processing" >}}
@@ -31,11 +31,11 @@ url = "/"
 
 {{< spacer size="large" >}}
 
-## 83 Free Browser Tools
+## 84 Free Browser Tools
 
 Every tool processes your files inside the tab — no uploads, no accounts, no watermarks. Start with the [3D asset inspector](/tools/glb-viewer/), the [PDF toolkit](/tools/pdf-merge/), the [developer utilities](/tools/json-formatter/), or the [image editor](/tools/image-compressor/), then browse the full [tools hub](/tools/).
 
-[Browse all 83 tools →](/tools/)
+[Browse all 84 tools →](/tools/)
 
 ## Latest Insights
 

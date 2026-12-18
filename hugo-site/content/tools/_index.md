@@ -2,12 +2,15 @@
 title: "Free AI & Developer Tools"
 date: 2026-11-17
 lastmod: 2026-12-11
-description: "83 free browser-based tools: 3D and game asset utilities, AI and API utilities, developer tools, image/audio/video editors, and everyday calculators. No signup, no data upload — everything runs locally in your browser."
+description: "84 free browser-based tools: OCR and PDF text extraction, 3D and game asset utilities, AI and API utilities, developer tools, image/audio/video editors, and everyday calculators. No signup, no data upload — everything runs locally in your browser."
 draft: false
 authors: ["AI Forward"]
 ---
 
 Free, browser-based tools from AI Forward. Every tool runs 100% locally in your browser — nothing is uploaded, no account is required, and no data leaves your machine.
+
+**OCR & text extraction**
+- [OCR & PDF Text Extractor](/tools/ocr/) — read the PDF text layer with coordinates; OCR only for scans and images
 
 **PDF tools** — files never leave your browser
 - [Merge PDF](/tools/pdf-merge/) — combine multiple PDFs in your chosen order

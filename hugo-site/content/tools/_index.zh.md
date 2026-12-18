@@ -2,12 +2,15 @@
 title: "免费 AI 与开发者工具"
 date: 2026-11-17
 lastmod: 2026-12-11
-description: "3D 与游戏素材工具、AI 与 API 工具、开发者工具、图片/音频/视频编辑器、日常计算器共 83 款免费浏览器工具。无需注册，数据不出浏览器。"
+description: "OCR 与 PDF 文本提取、3D 与游戏素材工具、AI 与 API 工具、开发者工具、图片/音频/视频编辑器、日常计算器共 84 款免费浏览器工具。无需注册，数据不出浏览器。"
 draft: false
 authors: ["AI Forward"]
 ---
 
 AI Forward 提供的免费浏览器工具。所有工具 100% 在浏览器本地运行——数据不会上传，无需注册账号。
+
+**OCR 与文本提取**
+- [OCR 与 PDF 文本提取](/zh/tools/ocr/) — 优先读取文字层与坐标，扫描件和图片才用 OCR
 
 **PDF 工具**——文件永不离开浏览器
 - [PDF 合并](/zh/tools/pdf-merge/) — 按你选择的顺序合并多个 PDF

@@ -1,0 +1,55 @@
+---
+title: "OCR & PDF Text Extractor (Local)"
+date: 2026-12-18
+lastmod: 2026-12-18
+description: "Extract text from PDFs using the real text layer and coordinates, and OCR only scanned pages or images with Tesseract.js. Runs entirely in your browser — nothing is uploaded."
+tags: [OCR, PDF text extraction, Tesseract.js, pdf.js, scanned PDF, local OCR, privacy]
+categories: ["Tools"]
+draft: false
+authors: ["AI Forward"]
+slug: "ocr"
+faq:
+  - q: "When does the tool use OCR instead of the PDF text layer?"
+    a: "In Auto mode it reads each page's text layer first. A page with at least 25 non-space characters and no large share of broken characters is extracted directly with pdf.js and its coordinates. Pages with no usable text — scans, photos, image-only exports — are rendered at 300 DPI and passed to OCR. You can also force text-layer-only or OCR for all pages."
+  - q: "Are my PDFs or images uploaded?"
+    a: "No. PDF parsing uses pdf.js in this tab, OCR uses Tesseract.js in a local Web Worker, and the language models are served from this site. No file is sent to a server."
+  - q: "Which OCR languages are supported?"
+    a: "English, Simplified Chinese, Traditional Chinese and Japanese. You can select several at once for mixed-language documents. The tool uses the best LSTM models, about 11–12 MB per language, downloaded once and cached by the browser."
+  - q: "Why is OCR text sometimes wrong?"
+    a: "Handwriting, decorative fonts, skewed or low-resolution scans and complex multi-column layouts are hard for OCR. Try Auto enhancement or binarization, change the layout mode, and scan at 300 DPI. If the PDF has a text layer, use Text layer only — it is exact."
+  - q: "What is in the coordinates JSON?"
+    a: "For text-layer pages it contains every text item with x, y, width, height and font size, plus page dimensions. It is useful for rebuilding layouts, highlighting search hits or debugging PDF text order. OCR pages export their text and confidence instead."
+related: [pdf-to-jpg, pdf-compress, pdf-info, pdf-merge]
+---
+
+Most OCR tools run OCR on everything — including PDFs that already contain selectable text. OCR guesses; a text layer is exact. This tool reads the PDF text layer with pdf.js, rebuilds lines and spacing from character coordinates, and only falls back to OCR when a page has no usable text.
+
+<!--more-->
+
+{{< ocr >}}
+
+## What it does
+
+- Reads PDF text items and coordinates with pdf.js, then reconstructs lines, spaces and paragraph gaps
+- Falls back to Tesseract.js OCR only for pages without a usable text layer
+- Images (PNG, JPG, WebP) go straight to OCR
+- Four OCR languages using the best LSTM models: English, Simplified Chinese, Traditional Chinese, Japanese
+- Auto enhancement (upscale, grayscale, contrast) or Otsu binarization for scans
+- Layout presets: automatic, single block, single line, sparse text
+- Export as TXT or as a JSON file with per-item coordinates
+
+## Good to know
+
+- **Text-layer PDFs do not download the OCR engine.** If every selected page has text, Tesseract.js and the language data are never fetched.
+- OCR language data is 11–12 MB per language, downloaded once and cached in the browser. The first OCR run takes a few seconds longer.
+- OCR is not perfect: handwriting, decorative fonts, skew, low-resolution scans and multi-column layouts are hard. For a scan, 300 DPI and a straight page matter more than any setting.
+- Password-protected PDFs must be unlocked in a reader first.
+- The coordinates JSON covers text-layer pages. OCR pages export plain text and confidence.
+
+## Tips for better accuracy
+
+- If a PDF has selectable text, choose Text layer only — it avoids OCR mistakes entirely.
+- For scans, keep the page straight and scan at 300 DPI. The tool renders PDF pages at 300 DPI by default.
+- Try Auto enhancement first; use Binarize for clean black-on-white documents, not for photos.
+- For a screenshot of a single line, choose Single line; for menus or tables with gaps, Sparse text.
+- Select the exact language. Japanese text with only English selected will produce garbage, and the reverse is also true.
