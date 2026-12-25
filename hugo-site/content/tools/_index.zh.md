@@ -10,7 +10,7 @@ authors: ["AI Forward"]
 AI Forward 提供的免费浏览器工具。所有工具 100% 在浏览器本地运行——数据不会上传，无需注册账号。
 
 **OCR 与文本提取**
-- [OCR 与 PDF 文本提取](/zh/tools/ocr/) — 优先读取文字层与坐标，扫描件和图片才用 OCR
+- [OCR 与 PDF 文本提取](/zh/tools/ocr/) — 本地提取文字层与 OCR；不上传、不注册
 
 **PDF 工具**——文件永不离开浏览器
 - [PDF 合并](/zh/tools/pdf-merge/) — 按你选择的顺序合并多个 PDF

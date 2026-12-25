@@ -1,8 +1,8 @@
 ---
-title: "OCR & PDF Text Extractor (Local)"
+title: "OCR & PDF Text Extractor — Local, No Upload"
 date: 2026-12-18
 lastmod: 2026-12-25
-description: "Extract text from PDFs using the real text layer and coordinates, and OCR only scanned pages or images with Tesseract.js. Best on clear printed text; handwriting and blurry images are not supported."
+description: "Extract PDF text with pdf.js and OCR scanned pages or images with Tesseract.js — files and text never leave your browser. No upload, no account. Best on clear printed text; handwriting and blurry images are not supported."
 tags: [OCR, PDF text extraction, Tesseract.js, pdf.js, scanned PDF, local OCR, privacy]
 categories: ["Tools"]
 draft: false
@@ -14,7 +14,7 @@ faq:
   - q: "Are my PDFs or images uploaded?"
     a: "No. PDF parsing uses pdf.js in this tab, OCR uses Tesseract.js in a local Web Worker, and the language models are served from this site. No file is sent to a server."
   - q: "Which OCR languages are supported?"
-    a: "English, Simplified Chinese, Traditional Chinese and Japanese. You can select several at once for mixed-language documents. The tool uses the best LSTM models, about 11–12 MB per language, downloaded once and cached by the browser."
+    a: "English, Simplified Chinese, Traditional Chinese and Japanese — plus a dedicated vertical Japanese model (jpn_vert). You can select several horizontal languages at once for mixed documents; for vertical Japanese choose 日本語（縦書き）, which switches the layout to a single uniform block automatically. The best LSTM models are used, about 11–12 MB per language, downloaded once and cached by the browser."
   - q: "Why is OCR text sometimes wrong?"
     a: "Handwriting, decorative fonts, skewed or low-resolution scans and complex multi-column layouts are hard for OCR. Try Auto enhancement or binarization, change the layout mode, and scan at 300 DPI. If the PDF has a text layer, use Text layer only — it is exact."
   - q: "What is in the coordinates JSON?"
@@ -37,7 +37,7 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - Reads PDF text items and coordinates with pdf.js, then reconstructs lines, spaces and paragraph gaps
 - Falls back to Tesseract.js OCR only for pages without a usable text layer
 - Images (PNG, JPG, WebP) go straight to OCR
-- Four OCR languages using the best LSTM models: English, Simplified Chinese, Traditional Chinese, Japanese
+- Five OCR models using the best LSTM data: English, Simplified Chinese, Traditional Chinese, Japanese and dedicated vertical Japanese (jpn_vert)
 - Auto enhancement (upscale, grayscale, contrast) or Otsu binarization for scans
 - Layout presets: automatic, single block, single line, sparse text
 - Automatic deskew plus adaptive local-background threshold, unsharp sharpening and accuracy modes: Balanced always runs a second complementary pass and retries low-confidence pages; Maximum adds a third layout pass and, where resolution allows, a higher-resolution pass
@@ -51,9 +51,20 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - Password-protected PDFs must be unlocked in a reader first.
 - The coordinates JSON covers text-layer pages. OCR pages export plain text and confidence.
 
+## Why local OCR? (no upload)
+
+Most online OCR services upload the image or PDF to a server, queue it, and send back text. This tool is different:
+
+- **Files never leave the browser.** The PDF or image is read with the File API; pdf.js and Tesseract.js run in this tab and a local Web Worker. There is no upload endpoint for documents.
+- **Recognized text stays local.** Text, confidence scores and coordinate JSON exist only in this page until you copy or download them.
+- **No account, queue or per-page pricing.** Only the OCR engine and the selected language model are fetched from this site once, then cached by the browser.
+- **Works after the first load.** Once cached, no OCR service connection is needed.
+
+Local processing protects privacy, not accuracy. Always verify important numbers, dates and legal text.
+
 ## Supported and unsupported input
 
-**Supported:** clear, high-resolution printed text and clean digital text — 300 DPI flatbed scans, PDF exports, high-resolution screenshots, and sharp photos of flat paper with even lighting.
+**Supported:** clear, high-resolution printed text and clean digital text — 300 DPI flatbed scans, PDF exports, high-resolution screenshots, and sharp photos of flat paper with even lighting. Vertical Japanese printed text is supported with the dedicated 日本語（縦書き） model.
 
 **Not supported:** handwriting and signatures, blurry or low-resolution images, severe perspective or folded pages, heavy shadow or uneven lighting that hides strokes, decorative or ultra-thin fonts, busy backgrounds and complex layouts. Accuracy on these inputs **cannot be guaranteed at all**.
 
@@ -76,3 +87,4 @@ OCR is probabilistic recognition, not a guarantee. Even a PDF text layer can pro
 - Select the exact language. Japanese text with only English selected will produce garbage, and the reverse is also true.
 - If a page shows **Low confidence**, try Maximum mode or a different layout preset, then compare against the original.
 - For uneven lighting or shadows, try **Adaptive threshold**; for slightly soft text, **Sharpen** can help. If quality is marked **Low**, the input is outside the supported range — rescan instead of trusting the output.
+- For vertical Japanese, select **日本語（縦書き）**; the layout switches to a single uniform block. Handwriting is still not supported.

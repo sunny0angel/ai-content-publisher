@@ -14,13 +14,18 @@
 .afw-ocr textarea{width:100%;min-height:260px;padding:.65rem .75rem;border:1px solid #cbd5e1;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86rem;line-height:1.65;background:#fff;color:#0f172a;resize:vertical}
 .afw-ocr .preview{max-height:220px;max-width:100%;border-radius:10px;border:1px solid #e2e8f0;display:none;margin:.5rem 0;background:#f8fafc}
 .afw-ocr .hint{font-size:.78rem;color:#64748b;line-height:1.65}
+.afw-ocr .trust{margin:.65rem 0;padding:.6rem .85rem;border-left:3px solid #10b981;background:#ecfdf5;color:#065f46;border-radius:6px;font-size:.82rem;line-height:1.65}
+[data-bs-theme="dark"] .afw-ocr .trust{background:#052e25;color:#a7f3d0;border-left-color:#059669}
 .afw-ocr .notice{margin:.75rem 0;padding:.65rem .85rem;border-left:3px solid #f59e0b;background:#fffbeb;color:#78350f;border-radius:6px;font-size:.82rem;line-height:1.65}
-[data-bs-theme="dark"] .afw-ocr .notice{background:#3b2f14;color:#fde68a;border-left-color:#d97706}
+[data-bs-theme="dark"] .afw-ocr .trust{margin:.65rem 0;padding:.6rem .85rem;border-left:3px solid #10b981;background:#ecfdf5;color:#065f46;border-radius:6px;font-size:.82rem;line-height:1.65}
+[data-bs-theme="dark"] .afw-ocr .trust{background:#052e25;color:#a7f3d0;border-left-color:#059669}
+.afw-ocr .notice{background:#3b2f14;color:#fde68a;border-left-color:#d97706}
 .afw-ocr .row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.55rem 0}
 </style>
 <script src="/js/pdf-tools.js" defer></script>
 
 <p class="hint" id="afwOcrIntro"></p>
+<div class="trust" id="afwOcrTrust"></div>
 <div class="notice" id="afwOcrNotice"></div>
 
 <div class="row">
@@ -46,6 +51,7 @@
       <option value="3">Auto layout</option>
       <option value="6">Single block of text</option>
       <option value="4">Single column</option>
+      <option value="5">Single uniform block</option>
       <option value="7">Single line</option>
       <option value="11">Sparse text</option>
     </select>
@@ -75,6 +81,7 @@
     <label><input type="checkbox" id="afwOcrLangZh" value="chi_sim"> 简体中文</label>
     <label><input type="checkbox" id="afwOcrLangZhTw" value="chi_tra"> 繁體中文</label>
     <label><input type="checkbox" id="afwOcrLangJa" value="jpn"> 日本語</label>
+    <label><input type="checkbox" id="afwOcrLangJaVert" value="jpn_vert"> <span id="afwOcrLangJaVertLbl">日本語（縦書き）</span></label>
   </div>
   <div class="hint" id="afwOcrLangHint"></div>
 </div>
@@ -104,6 +111,8 @@ var I={
  en:{intro:'Drop a PDF or an image. PDFs with a real text layer are read directly with pdf.js — characters and coordinates, no OCR — and only scanned pages fall back to Tesseract.js OCR. Everything runs in this tab.',
    range:'Pages (blank = all)',pdfMode:'PDF handling',psm:'OCR layout',enhance:'Image enhancement',lang:'OCR languages',
    langHint:'First OCR downloads the selected language data (about 11–12 MB each) once; the browser caches it. Text-layer PDFs download no OCR engine at all.',
+   trust:'Local-only processing: your files, images and recognized text never leave this browser. No upload, no account, no cloud OCR. Only the OCR engine and language models are downloaded from this site, once.',
+   langJaVert:'日本語 (vertical)',psmUni:'Single uniform block',
    notice:'Supported scope & responsibility: designed for clear, high-resolution printed or digital text. Handwriting, blurry or low-resolution images, heavy perspective, decorative fonts and complex backgrounds are not supported — accuracy on those inputs cannot be guaranteed at all. Even supported input is not guaranteed 100% accurate. Verify names, numbers, dates and any legal, medical or financial content before use. Provided as-is, without warranty; you are responsible for how the output is used.',
    lowConf:'Low confidence — verify manually',lowQ:'Image quality is low — outside the supported range; accuracy is not guaranteed.',
    quality:'quality',qGood:'Good',qFair:'Fair',qPoor:'Low',
@@ -118,6 +127,8 @@ var I={
  ja:{intro:'PDFまたは画像を読み込みます。テキスト層があるPDFはpdf.jsで文字と座標を直接取得し、OCRは使いません。スキャンページだけTesseract.jsのOCRにフォールバックします。処理はすべてこのタブ内です。',
    range:'ページ（空欄=すべて）',pdfMode:'PDFの処理',psm:'OCRレイアウト',enhance:'画像補正',lang:'OCR言語',
    langHint:'初回のOCR時のみ選択した言語データ（各約11〜12MB）を取得し、ブラウザにキャッシュします。テキスト層のあるPDFではOCRエンジンをダウンロードしません。',
+   trust:'ローカル処理：ファイル・画像・認識テキストはブラウザの外に出ません。アップロードなし、アカウントなし、クラウドOCRなし。サイトから取得するのはOCRエンジンと言語モデルのみで、初回に一度だけです。',
+   langJaVert:'日本語（縦書き）',psmUni:'単一の均一ブロック',
    notice:'対応範囲と責任について：本ツールは、鮮明で高解像度な印刷体・デジタルテキスト向けです。手書き、ぼけ・低解像度の画像、強い傾きや遠近、装飾フォント、複雑な背景は対応範囲外であり、精度はまったく保証できません。対応範囲の入力でも100%の正確さは保証しません。氏名・金額・日付、法務・医療・金融に関わる内容は使用前に必ず人が確認してください。本ツールは現状のまま保証なしで提供され、出力の利用責任は利用者にあります。',
    lowConf:'信頼度が低め — 必ず人が確認',lowQ:'画質が低いため対応範囲外です。精度は保証されません。',
    quality:'画質',qGood:'良好',qFair:'普通',qPoor:'低い',
@@ -132,6 +143,8 @@ var I={
  zh:{intro:'放入 PDF 或图片。有文字层的 PDF 直接用 pdf.js 读取文字和坐标，不做 OCR；只有扫描页才回退到 Tesseract.js OCR。全部在本标签页内完成。',
    range:'页码（留空=全部）',pdfMode:'PDF 处理方式',psm:'OCR 排版模式',enhance:'图像增强',lang:'OCR 语言',
    langHint:'首次 OCR 只会下载所选语言包（每种约 11–12MB），浏览器会缓存。带文字层的 PDF 完全不会下载 OCR 引擎。',
+   trust:'仅本地处理：文件、图片和识别文本不会离开这个浏览器；不上传、不注册、无云端 OCR。只有 OCR 引擎和语言模型会从本站下载一次。',
+   langJaVert:'日文竖排',psmUni:'单块均匀文本',
    notice:'支持范围与责任说明：本工具面向清晰、高分辨率的印刷体或数字文本。手写、模糊/低分辨率图片、严重透视、艺术字体和复杂背景不在支持范围内，精度完全不能保证。即使在支持范围内，也不保证 100% 准确。姓名、金额、日期以及法律、医疗、财务相关内容，使用前请务必人工复核。本工具按现状提供、不作任何保证，输出使用责任由使用者承担。',
    lowConf:'置信度偏低 — 请人工核对',lowQ:'图像质量偏低，不在支持范围内，精度不能保证。',
    quality:'画质',qGood:'良好',qFair:'一般',qPoor:'偏低',
@@ -151,7 +164,9 @@ function pageLabel(n){return I.page.replace('{n}',n);}
 function fmtBytes(n){if(n<1024)return n+' B';if(n<1048576)return (n/1024).toFixed(1)+' KB';return (n/1048576).toFixed(2)+' MB';}
 
 $('afwOcrIntro').textContent=I.intro;
+$('afwOcrTrust').textContent=I.trust;
 $('afwOcrNotice').textContent=I.notice;
+$('afwOcrLangJaVertLbl').textContent=I.langJaVert;
 $('afwOcrRangeLbl').textContent=I.range;
 $('afwOcrPdfModeLbl').textContent=I.pdfMode;
 $('afwOcrPsmLbl').textContent=I.psm;
@@ -163,8 +178,9 @@ $('afwOcrMode').options[2].textContent=I.modeFast;
 $('afwOcrPsm').options[0].textContent=I.psmAuto;
 $('afwOcrPsm').options[1].textContent=I.psmBlock;
 $('afwOcrPsm').options[2].textContent=I.psmCol;
-$('afwOcrPsm').options[3].textContent=I.psmLine;
-$('afwOcrPsm').options[4].textContent=I.psmSparse;
+$('afwOcrPsm').options[3].textContent=I.psmUni;
+$('afwOcrPsm').options[4].textContent=I.psmLine;
+$('afwOcrPsm').options[5].textContent=I.psmSparse;
 $('afwOcrEnhance').options[0].textContent=I.enhAuto;
 $('afwOcrEnhance').options[1].textContent=I.enhAdaptive;
 $('afwOcrEnhance').options[2].textContent=I.enhSharpen;
@@ -183,6 +199,14 @@ $('afwOcrPdfMode').options[2].textContent=L==='ja'?'全ページをOCR':(L==='zh
 if(L==='ja'){ $('afwOcrLangEng').checked=true; $('afwOcrLangJa').checked=true; $('afwOcrLangZh').checked=false; $('afwOcrLangZhTw').checked=false; }
 else if(L==='zh'){ $('afwOcrLangEng').checked=true; $('afwOcrLangZh').checked=true; $('afwOcrLangJa').checked=false; $('afwOcrLangZhTw').checked=false; }
 else { $('afwOcrLangEng').checked=true; $('afwOcrLangZh').checked=false; $('afwOcrLangJa').checked=false; $('afwOcrLangZhTw').checked=false; }
+
+var jaH=$('afwOcrLangJa'),jaV=$('afwOcrLangJaVert');
+jaV.addEventListener('change',function(){
+  if(this.checked){jaH.checked=false;if($('afwOcrPsm').value==='3'||$('afwOcrPsm').value==='4'||$('afwOcrPsm').value==='6')$('afwOcrPsm').value='5';}
+});
+jaH.addEventListener('change',function(){
+  if(this.checked){jaV.checked=false;if($('afwOcrPsm').value==='5')$('afwOcrPsm').value='3';}
+});
 
 var fileInput=$('afwOcrFile'), nameEl=$('afwOcrName'), previewEl=$('afwOcrPreview'), pdfRow=$('afwOcrPdfRow');
 var goBtn=$('afwOcrGo'), bar=$('afwOcrBar'), statusEl=$('afwOcrStatus'), summaryEl=$('afwOcrSummary');
@@ -221,7 +245,7 @@ fileInput.addEventListener('change',function(){
 
 function selectedLangs(){
   var langs=[];
-  [['afwOcrLangEng','eng'],['afwOcrLangZh','chi_sim'],['afwOcrLangZhTw','chi_tra'],['afwOcrLangJa','jpn']].forEach(function(x){
+  [['afwOcrLangEng','eng'],['afwOcrLangZh','chi_sim'],['afwOcrLangZhTw','chi_tra'],['afwOcrLangJa','jpn'],['afwOcrLangJaVert','jpn_vert']].forEach(function(x){
     var el=$(x[0]); if(el.checked) langs.push(x[1]);
   });
   return langs;
@@ -240,11 +264,16 @@ function parseRange(str,max){
 }
 
 // ---------- PDF text layer ----------
+function cleanPdfText(str){
+  return str.replace(/[\u2E80-\u2FDF\uF900-\uFAFF]/g,function(ch){
+    try{return ch.normalize('NFKC');}catch(e){return ch;}
+  }).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+}
 function mapItems(raw, vpHeight){
   var out=[];
   (raw||[]).forEach(function(it){
     if(typeof it.str!=='string') return;
-    var str=it.str;
+    var str=cleanPdfText(it.str);
     if(!str.trim()) return;
     var tr=it.transform||[1,0,0,1,0,0];
     var fs=Math.hypot(tr[2],tr[3])||Math.hypot(tr[0],tr[1])||10;
@@ -342,7 +371,9 @@ async function getWorker(langs){
   return worker;
 }
 function cleanupCJK(s){
-  return s.replace(/([\u3040-\u30ff\u4e00-\u9fff])\s+(?=[\u3040-\u30ff\u4e00-\u9fff])/g,'$1');
+  var re=/([\u3040-\u30ff\u4e00-\u9fff])\s+(?=[\u3040-\u30ff\u4e00-\u9fff])/g,prev;
+  do{prev=s;s=s.replace(re,'$1');}while(s!==prev);
+  return s;
 }
 
 function padCanvas(c, pad){
@@ -526,10 +557,12 @@ async function pageToCanvas(page){
   await page.render({canvasContext:ctx,viewport:vp}).promise;
   return c;
 }
+function ocrScore(r){
+  if(!r||!r.text.trim()) return -1;
+  return r.confidence+Math.min(25,r.text.length/3);
+}
 function betterOcr(a,b){
-  if(!a||!a.text.trim()) return false;
-  if(!b||!b.text.trim()) return true;
-  return (a.confidence+Math.min(8,a.text.length/25))>(b.confidence+Math.min(8,b.text.length/25));
+  return ocrScore(a)>ocrScore(b);
 }
 async function ocrCanvas(canvas,pageNo){
   var langs=selectedLangs();
@@ -543,6 +576,7 @@ async function ocrCanvas(canvas,pageNo){
   }
   var quality=assessQuality(canvas);
   var userPsm=$('afwOcrPsm').value;
+  if(langs.indexOf('jpn_vert')>=0&&userPsm==='3') userPsm='5';
   var passCount=0,best=null;
   async function doPass(baseCanvas,prepMode,psm){
     passCount++;
@@ -551,7 +585,7 @@ async function ocrCanvas(canvas,pageNo){
     var prepared=preprocess(baseCanvas,prepMode);
     var res=await worker.recognize(prepared);
     var text=(res.data.text||'').replace(/\f/g,'\n').trim();
-    if(langs.some(function(x){return x==='chi_sim'||x==='chi_tra'||x==='jpn';})) text=cleanupCJK(text);
+    if(langs.some(function(x){return x==='chi_sim'||x==='chi_tra'||x==='jpn'||x==='jpn_vert';})) text=cleanupCJK(text);
     var cand={text:text,confidence:Math.round(res.data.confidence||0)};
     if(!best||betterOcr(cand,best)) best=cand;
     return cand;

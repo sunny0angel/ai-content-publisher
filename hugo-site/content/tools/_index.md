@@ -10,7 +10,7 @@ authors: ["AI Forward"]
 Free, browser-based tools from AI Forward. Every tool runs 100% locally in your browser — nothing is uploaded, no account is required, and no data leaves your machine.
 
 **OCR & text extraction**
-- [OCR & PDF Text Extractor](/tools/ocr/) — read the PDF text layer with coordinates; OCR only for scans and images
+- [OCR & PDF Text Extractor](/tools/ocr/) — local text-layer extraction and OCR; no upload, no account
 
 **PDF tools** — files never leave your browser
 - [Merge PDF](/tools/pdf-merge/) — combine multiple PDFs in your chosen order
