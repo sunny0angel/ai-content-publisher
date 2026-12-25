@@ -1,7 +1,7 @@
 ---
 title: "OCR & PDF Text Extractor (Local)"
 date: 2026-12-18
-lastmod: 2026-12-18
+lastmod: 2026-12-25
 description: "Extract text from PDFs using the real text layer and coordinates, and OCR only scanned pages or images with Tesseract.js. Runs entirely in your browser — nothing is uploaded."
 tags: [OCR, PDF text extraction, Tesseract.js, pdf.js, scanned PDF, local OCR, privacy]
 categories: ["Tools"]
@@ -19,6 +19,8 @@ faq:
     a: "Handwriting, decorative fonts, skewed or low-resolution scans and complex multi-column layouts are hard for OCR. Try Auto enhancement or binarization, change the layout mode, and scan at 300 DPI. If the PDF has a text layer, use Text layer only — it is exact."
   - q: "What is in the coordinates JSON?"
     a: "For text-layer pages it contains every text item with x, y, width, height and font size, plus page dimensions. It is useful for rebuilding layouts, highlighting search hits or debugging PDF text order. OCR pages export their text and confidence instead."
+  - q: "Can I rely on OCR or extracted text for contracts or official documents?"
+    a: "No tool can guarantee 100% accuracy. Treat the output as a draft and check names, amounts, dates and clauses against the original. For legal, medical or financial decisions, have a qualified person review the document. The tool is provided as-is without warranty, and you are responsible for how the output is used."
 related: [pdf-to-jpg, pdf-compress, pdf-info, pdf-merge]
 ---
 
@@ -36,6 +38,7 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - Four OCR languages using the best LSTM models: English, Simplified Chinese, Traditional Chinese, Japanese
 - Auto enhancement (upscale, grayscale, contrast) or Otsu binarization for scans
 - Layout presets: automatic, single block, single line, sparse text
+- Automatic deskew (projection profile) plus accuracy modes: Balanced retries low-confidence pages with binarization; Maximum adds a third layout pass
 - Export as TXT or as a JSON file with per-item coordinates
 
 ## Good to know
@@ -46,6 +49,14 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - Password-protected PDFs must be unlocked in a reader first.
 - The coordinates JSON covers text-layer pages. OCR pages export plain text and confidence.
 
+## Accuracy & responsibility
+
+OCR is probabilistic recognition, not a guarantee. Even a PDF text layer can produce wrong glyphs, ligatures or reading order with unusual fonts and encodings, and scans can be misread because of blur, skew, compression or complex layouts. The confidence score is Tesseract's internal estimate — not a legal, factual or financial validation.
+
+- Never rely on raw output for contracts, medical records, financial statements, invoices or official filings without human review against the original.
+- The tool is provided **"as is"**, without warranty of any kind, express or implied. You are responsible for verifying the text and for how it is used.
+- Privacy is local, not infallible: files stay in your browser, but accuracy still depends on source quality.
+
 ## Tips for better accuracy
 
 - If a PDF has selectable text, choose Text layer only — it avoids OCR mistakes entirely.
@@ -53,3 +64,4 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - Try Auto enhancement first; use Binarize for clean black-on-white documents, not for photos.
 - For a screenshot of a single line, choose Single line; for menus or tables with gaps, Sparse text.
 - Select the exact language. Japanese text with only English selected will produce garbage, and the reverse is also true.
+- If a page shows **Low confidence**, try Maximum mode or a different layout preset, then compare against the original.
