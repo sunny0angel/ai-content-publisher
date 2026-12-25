@@ -23,7 +23,7 @@ faq:
     a: "No tool can guarantee 100% accuracy. Treat the output as a draft and check names, amounts, dates and clauses against the original. For legal, medical or financial decisions, have a qualified person review the document. The tool is provided as-is without warranty, and you are responsible for how the output is used."
   - q: "What inputs are supported, and what is not supported?"
     a: "Supported: clear, high-resolution printed text and clean digital text — 300 DPI flatbed scans, PDF exports, high-resolution screenshots, and sharp photos of flat paper with even lighting. Not supported: handwriting and signatures, blurry or low-resolution images, severe perspective or folded pages, heavy shadow or uneven lighting that hides strokes, decorative or ultra-thin fonts, busy backgrounds and complex layouts. Accuracy on unsupported inputs cannot be guaranteed at all."
-related: [pdf-to-jpg, pdf-compress, pdf-info, pdf-merge]
+related: [table-to-excel, pdf-to-jpg, pdf-info, pdf-compress]
 ---
 
 Most OCR tools run OCR on everything — including PDFs that already contain selectable text. OCR guesses; a text layer is exact. This tool reads the PDF text layer with pdf.js, rebuilds lines and spacing from character coordinates, and only falls back to OCR when a page has no usable text.
@@ -31,6 +31,8 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 <!--more-->
 
 {{< ocr >}}
+
+Need structured cells instead of plain text? Use the [Image & PDF Table to Excel](/tools/table-to-excel/) tool: it detects the table grid or column alignment, lets you edit the preview and exports `.xlsx`.
 
 ## What it does
 

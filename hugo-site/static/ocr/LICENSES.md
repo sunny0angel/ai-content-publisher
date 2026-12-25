@@ -6,3 +6,4 @@
 - pdf.js — Apache-2.0 — https://github.com/mozilla/pdf.js
 
 The language files are stored gzipped and served locally from this site. No CDN is used at runtime.
+- SheetJS Community Edition (xlsx) — Apache-2.0 — https://github.com/SheetJS/sheetjs

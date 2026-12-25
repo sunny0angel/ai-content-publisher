@@ -110,4 +110,4 @@ The [3D math converter](/tools/3d-math-converter/) keeps Euler angles, quaternio
 
 If you have one model and want to know whether it is ready, open the [GLB viewer](/tools/glb-viewer/). If you have a folder, use the [batch inspector](/tools/glb-batch-report/). If the file is too heavy, run it through the [optimizer](/tools/glb-optimizer/), then check the result in the viewer again.
 
-The whole [tools hub](/tools/) now groups 84 browser tools by job: 3D and game assets, PDF, comparison, developer, image, audio, video and everyday math. All of them share the same rule: the file stays on your machine.
+The whole [tools hub](/tools/) now groups 85 browser tools by job: 3D and game assets, PDF, comparison, developer, image, audio, video and everyday math. All of them share the same rule: the file stays on your machine.
