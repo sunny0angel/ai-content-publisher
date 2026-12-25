@@ -45,13 +45,16 @@
     <select id="afwOcrPsm">
       <option value="3">Auto layout</option>
       <option value="6">Single block of text</option>
+      <option value="4">Single column</option>
       <option value="7">Single line</option>
       <option value="11">Sparse text</option>
     </select>
   </div>
   <div class="afw3d-field"><label id="afwOcrEnhanceLbl"></label>
     <select id="afwOcrEnhance">
-      <option value="auto">Auto — deskew, upscale, grayscale, contrast</option>
+      <option value="auto">Auto — deskew, upscale, contrast</option>
+      <option value="adaptive">Adaptive threshold (local background)</option>
+      <option value="sharpen">Sharpen (unsharp mask)</option>
       <option value="binarize">Binarize (Otsu)</option>
       <option value="off">Off — raw image, no deskew</option>
     </select>
@@ -101,9 +104,12 @@ var I={
  en:{intro:'Drop a PDF or an image. PDFs with a real text layer are read directly with pdf.js — characters and coordinates, no OCR — and only scanned pages fall back to Tesseract.js OCR. Everything runs in this tab.',
    range:'Pages (blank = all)',pdfMode:'PDF handling',psm:'OCR layout',enhance:'Image enhancement',lang:'OCR languages',
    langHint:'First OCR downloads the selected language data (about 11–12 MB each) once; the browser caches it. Text-layer PDFs download no OCR engine at all.',
-   notice:'Accuracy & responsibility: OCR is probabilistic and cannot guarantee 100% accuracy. Even a PDF text layer can misread unusual fonts or encodings. Verify names, numbers, dates and any legal, medical or financial content before relying on the output. This tool is provided as-is, without warranty; you are responsible for how the extracted text is used.',
-   lowConf:'Low confidence — verify manually',
-   mode:'Accuracy mode',modeBalanced:'Balanced — retry low-confidence pages',modeMax:'Maximum — multi-pass every OCR page',modeFast:'Fast — single pass',passes:'passes',skew:'skew',statusOcrPass:'Recognizing page {n} (pass {p})…',statusDeskew:'Deskewing…',
+   notice:'Supported scope & responsibility: designed for clear, high-resolution printed or digital text. Handwriting, blurry or low-resolution images, heavy perspective, decorative fonts and complex backgrounds are not supported — accuracy on those inputs cannot be guaranteed at all. Even supported input is not guaranteed 100% accurate. Verify names, numbers, dates and any legal, medical or financial content before use. Provided as-is, without warranty; you are responsible for how the output is used.',
+   lowConf:'Low confidence — verify manually',lowQ:'Image quality is low — outside the supported range; accuracy is not guaranteed.',
+   quality:'quality',qGood:'Good',qFair:'Fair',qPoor:'Low',
+   psmAuto:'Auto layout',psmBlock:'Single block of text',psmCol:'Single column',psmLine:'Single line',psmSparse:'Sparse text',
+   enhAuto:'Auto — deskew, upscale, contrast',enhAdaptive:'Adaptive threshold (local background)',enhSharpen:'Sharpen (unsharp mask)',enhBinarize:'Binarize (Otsu)',enhOff:'Off — raw image, no deskew',
+   mode:'Accuracy mode',modeBalanced:'Balanced — 2 passes + retry low confidence',modeMax:'Maximum — multi-pass every OCR page',modeFast:'Fast — single pass',passes:'passes',skew:'skew',statusOcrPass:'Recognizing page {n} (pass {p})…',statusDeskew:'Deskewing…',
    go:'Extract text',pick:'Choose a PDF or image first',busy:'Working…',done:'Done',needLang:'Select at least one OCR language',
    textLayer:'Text layer',ocr:'OCR',page:'Page {n}',chars:'chars',conf:'confidence',noText:'No usable text found',badPdf:'Could not open this PDF. Password-protected files must be unlocked first.',
    copy:'Copy text',txt:'Download TXT',json:'Download coordinates JSON',copied:'Copied',empty:'No text to copy',
@@ -112,9 +118,12 @@ var I={
  ja:{intro:'PDFまたは画像を読み込みます。テキスト層があるPDFはpdf.jsで文字と座標を直接取得し、OCRは使いません。スキャンページだけTesseract.jsのOCRにフォールバックします。処理はすべてこのタブ内です。',
    range:'ページ（空欄=すべて）',pdfMode:'PDFの処理',psm:'OCRレイアウト',enhance:'画像補正',lang:'OCR言語',
    langHint:'初回のOCR時のみ選択した言語データ（各約11〜12MB）を取得し、ブラウザにキャッシュします。テキスト層のあるPDFではOCRエンジンをダウンロードしません。',
-   notice:'精度と責任について：OCRは確率的な処理であり、100%の正確さを保証しません。PDFのテキスト層でも特殊なフォントやエンコーディングで誤読することがあります。氏名・金額・日付、法務・医療・金融に関わる内容は、出力をそのまま信頼せず必ず人が確認してください。本ツールは現状のまま提供され、いかなる保証もありません。抽出結果の最終的な利用責任は利用者にあります。',
-   lowConf:'信頼度が低め — 必ず人が確認',
-   mode:'精度モード',modeBalanced:'バランス — 低信頼ページを再試行',modeMax:'最大 — 全OCRページを複数回試行',modeFast:'高速 — 1回のみ',passes:'パス',skew:'傾き',statusOcrPass:'ページ {n} を認識中（{p}回目）…',statusDeskew:'傾きを補正中…',
+   notice:'対応範囲と責任について：本ツールは、鮮明で高解像度な印刷体・デジタルテキスト向けです。手書き、ぼけ・低解像度の画像、強い傾きや遠近、装飾フォント、複雑な背景は対応範囲外であり、精度はまったく保証できません。対応範囲の入力でも100%の正確さは保証しません。氏名・金額・日付、法務・医療・金融に関わる内容は使用前に必ず人が確認してください。本ツールは現状のまま保証なしで提供され、出力の利用責任は利用者にあります。',
+   lowConf:'信頼度が低め — 必ず人が確認',lowQ:'画質が低いため対応範囲外です。精度は保証されません。',
+   quality:'画質',qGood:'良好',qFair:'普通',qPoor:'低い',
+   psmAuto:'自動レイアウト',psmBlock:'単一ブロック',psmCol:'単一列',psmLine:'単一行',psmSparse:'散在テキスト',
+   enhAuto:'自動 — 傾き補正・拡大・コントラスト',enhAdaptive:'適応二値化（局所背景）',enhSharpen:'シャープ化（アンシャープマスク）',enhBinarize:'二値化（Otsu）',enhOff:'オフ — 原画像・補正なし',
+   mode:'精度モード',modeBalanced:'バランス — 2回＋低信頼ページを再試行',modeMax:'最大 — 全OCRページを複数回試行',modeFast:'高速 — 1回のみ',passes:'パス',skew:'傾き',statusOcrPass:'ページ {n} を認識中（{p}回目）…',statusDeskew:'傾きを補正中…',
    go:'テキストを抽出',pick:'先にPDFか画像を選択してください',busy:'処理中…',done:'完了',needLang:'OCR言語を1つ以上選択してください',
    textLayer:'テキスト層',ocr:'OCR',page:'ページ {n}',chars:'文字',conf:'信頼度',noText:'テキストを取得できませんでした',badPdf:'PDFを開けません。パスワード保護されている場合は先に解除してください。',
    copy:'テキストをコピー',txt:'TXTを保存',json:'座標JSONを保存',copied:'コピーしました',empty:'コピーするテキストがありません',
@@ -123,9 +132,12 @@ var I={
  zh:{intro:'放入 PDF 或图片。有文字层的 PDF 直接用 pdf.js 读取文字和坐标，不做 OCR；只有扫描页才回退到 Tesseract.js OCR。全部在本标签页内完成。',
    range:'页码（留空=全部）',pdfMode:'PDF 处理方式',psm:'OCR 排版模式',enhance:'图像增强',lang:'OCR 语言',
    langHint:'首次 OCR 只会下载所选语言包（每种约 11–12MB），浏览器会缓存。带文字层的 PDF 完全不会下载 OCR 引擎。',
-   notice:'准确率与责任说明：OCR 是概率性识别，不保证 100% 准确；即使 PDF 有文字层，遇到特殊字体或编码也可能误读。姓名、金额、日期以及法律、医疗、财务等内容，请勿直接依赖输出，务必人工复核。本工具按“现状”提供，不作任何明示或暗示的保证；提取文本的最终使用责任由使用者承担。',
-   lowConf:'置信度偏低 — 请人工核对',
-   mode:'精度模式',modeBalanced:'均衡 — 低置信度页自动重试',modeMax:'最高 — 每页 OCR 多方案尝试',modeFast:'快速 — 单次识别',passes:'轮',skew:'倾斜',statusOcrPass:'正在识别第 {n} 页（第 {p} 轮）…',statusDeskew:'正在矫正倾斜…',
+   notice:'支持范围与责任说明：本工具面向清晰、高分辨率的印刷体或数字文本。手写、模糊/低分辨率图片、严重透视、艺术字体和复杂背景不在支持范围内，精度完全不能保证。即使在支持范围内，也不保证 100% 准确。姓名、金额、日期以及法律、医疗、财务相关内容，使用前请务必人工复核。本工具按现状提供、不作任何保证，输出使用责任由使用者承担。',
+   lowConf:'置信度偏低 — 请人工核对',lowQ:'图像质量偏低，不在支持范围内，精度不能保证。',
+   quality:'画质',qGood:'良好',qFair:'一般',qPoor:'偏低',
+   psmAuto:'自动排版',psmBlock:'单块文本',psmCol:'单列',psmLine:'单行',psmSparse:'稀疏文本',
+   enhAuto:'自动 — 纠偏、放大、对比度',enhAdaptive:'自适应阈值（局部背景）',enhSharpen:'锐化（USM）',enhBinarize:'二值化（Otsu）',enhOff:'关闭 — 原图，不纠偏',
+   mode:'精度模式',modeBalanced:'均衡 — 2 轮识别 + 低置信度重试',modeMax:'最高 — 每页 OCR 多方案尝试',modeFast:'快速 — 单次识别',passes:'轮',skew:'倾斜',statusOcrPass:'正在识别第 {n} 页（第 {p} 轮）…',statusDeskew:'正在矫正倾斜…',
    go:'提取文本',pick:'请先选择 PDF 或图片',busy:'处理中…',done:'完成',needLang:'请至少选择一种 OCR 语言',
    textLayer:'文字层',ocr:'OCR',page:'第 {n} 页',chars:'字符',conf:'置信度',noText:'没有提取到可用文本',badPdf:'无法打开这个 PDF。有密码保护的文件需先解除密码。',
    copy:'复制文本',txt:'下载 TXT',json:'下载坐标 JSON',copied:'已复制',empty:'没有可复制的文本',
@@ -148,6 +160,16 @@ $('afwOcrModeLbl').textContent=I.mode;
 $('afwOcrMode').options[0].textContent=I.modeBalanced;
 $('afwOcrMode').options[1].textContent=I.modeMax;
 $('afwOcrMode').options[2].textContent=I.modeFast;
+$('afwOcrPsm').options[0].textContent=I.psmAuto;
+$('afwOcrPsm').options[1].textContent=I.psmBlock;
+$('afwOcrPsm').options[2].textContent=I.psmCol;
+$('afwOcrPsm').options[3].textContent=I.psmLine;
+$('afwOcrPsm').options[4].textContent=I.psmSparse;
+$('afwOcrEnhance').options[0].textContent=I.enhAuto;
+$('afwOcrEnhance').options[1].textContent=I.enhAdaptive;
+$('afwOcrEnhance').options[2].textContent=I.enhSharpen;
+$('afwOcrEnhance').options[3].textContent=I.enhBinarize;
+$('afwOcrEnhance').options[4].textContent=I.enhOff;
 $('afwOcrLangLbl').textContent=I.lang;
 $('afwOcrLangHint').textContent=I.langHint;
 $('afwOcrGo').textContent=I.go;
@@ -333,12 +355,23 @@ function cloneCanvas(src){
   c.getContext('2d',{willReadFrequently:true}).drawImage(src,0,0);
   return c;
 }
+function contrastStretch(gray,n){
+  var h2=new Uint32Array(256);
+  for(var i=0;i<n;i++) h2[Math.max(0,Math.min(255,gray[i]|0))]++;
+  var lo=0,hi=255,acc=0,lowCount=Math.floor(n*0.02);
+  for(var t=0,acc=0;t<256;t++){acc+=h2[t];if(acc>=lowCount){lo=t;break;}}
+  for(t=255,acc=0;t>=0;t--){acc+=h2[t];if(acc>=lowCount){hi=t;break;}}
+  if(hi-lo<30){lo=0;hi=255;}
+  var range=hi-lo||1,out=new Float32Array(n);
+  for(i=0;i<n;i++) out[i]=Math.max(0,Math.min(255,(gray[i]-lo)*255/range));
+  return out;
+}
 function preprocess(canvas, mode){
   canvas=cloneCanvas(canvas);
   if(mode==='off') return padCanvas(canvas,20);
   var ctx=canvas.getContext('2d',{willReadFrequently:true});
   var img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data,n=canvas.width*canvas.height;
-  var gray=new Uint8ClampedArray(n);
+  var gray=new Float32Array(n);
   for(var i=0,j=0;i<n;i++,j+=4){
     var v=d[j]*0.299+d[j+1]*0.587+d[j+2]*0.114;
     if(d[j+3]<250) v=v*(d[j+3]/255)+255*(1-d[j+3]/255);
@@ -357,18 +390,78 @@ function preprocess(canvas, mode){
       if(between>max){max=between;thr=t;}
     }
     for(i=0,j=0;i<n;i++,j+=4){var b=gray[i]>thr?255:0;d[j]=d[j+1]=d[j+2]=b;d[j+3]=255;}
+  }else if(mode==='adaptive'){
+    var w=canvas.width,h=canvas.height,maxDim=Math.max(w,h);
+    var block=Math.max(16,Math.round(maxDim/50));
+    var bw=Math.ceil(w/block),bh=Math.ceil(h/block),means=new Float32Array(bw*bh);
+    for(var by=0;by<bh;by++){
+      for(var bx=0;bx<bw;bx++){
+        var x0=bx*block,y0=by*block,x1=Math.min(w,x0+block),y1=Math.min(h,y0+block),sm=0,cnt=0;
+        for(var yy=y0;yy<y1;yy++)for(var xx=x0;xx<x1;xx++){sm+=gray[yy*w+xx];cnt++;}
+        means[by*bw+bx]=cnt?sm/cnt:255;
+      }
+    }
+    function bgAt(x,y){
+      var gx=x/block-0.5,gy=y/block-0.5;
+      var xa=Math.max(0,Math.min(bw-1,Math.floor(gx))),xb=Math.min(bw-1,xa+1);
+      var ya=Math.max(0,Math.min(bh-1,Math.floor(gy))),yb=Math.min(bh-1,ya+1);
+      var fx=Math.max(0,Math.min(1,gx-xa)),fy=Math.max(0,Math.min(1,gy-ya));
+      var m00=means[ya*bw+xa],m10=means[ya*bw+xb],m01=means[yb*bw+xa],m11=means[yb*bw+xb];
+      return (m00*(1-fx)+m10*fx)*(1-fy)+(m01*(1-fx)+m11*fx)*fy;
+    }
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var idx=y*w+x,bg=bgAt(x,y),th2=bg*0.85-2;
+      var out=gray[idx]<th2?0:255,jj=idx*4;
+      d[jj]=d[jj+1]=d[jj+2]=out;d[jj+3]=255;
+    }
+  }else if(mode==='sharpen'){
+    var g=contrastStretch(gray,n),g2=new Float32Array(n);
+    var W=canvas.width,H=canvas.height;
+    for(var y2=0;y2<H;y2++)for(var x2=0;x2<W;x2++){
+      var id2=y2*W+x2,s=0,c2=0;
+      for(var ky=-1;ky<=1;ky++)for(var kx=-1;kx<=1;kx++){
+        var nx=x2+kx,ny=y2+ky;
+        if(nx>=0&&nx<W&&ny>=0&&ny<H){s+=g[ny*W+nx];c2++;}
+      }
+      var avg=s/c2,v3=g[id2]+1.15*(g[id2]-avg);
+      g2[id2]=Math.max(0,Math.min(255,v3));
+      var j3=id2*4;d[j3]=d[j3+1]=d[j3+2]=g2[id2];d[j3+3]=255;
+    }
   }else{
-    var h2=new Uint32Array(256);
-    for(i=0;i<n;i++) h2[gray[i]|0]++;
-    var lo=0,hi=255,acc=0,lowCount=Math.floor(n*0.02);
-    for(t=0,acc=0;t<256;t++){acc+=h2[t];if(acc>=lowCount){lo=t;break;}}
-    for(t=255,acc=0;t>=0;t--){acc+=h2[t];if(acc>=lowCount){hi=t;break;}}
-    if(hi-lo<30){lo=0;hi=255;}
-    var range=hi-lo;
-    for(i=0,j=0;i<n;i++,j+=4){var v2=Math.max(0,Math.min(255,(gray[i]-lo)*255/range));d[j]=d[j+1]=d[j+2]=v2;d[j+3]=255;}
+    var g4=contrastStretch(gray,n);
+    for(var i4=0,j4=0;i4<n;i4++,j4+=4){d[j4]=d[j4+1]=d[j4+2]=g4[i4];d[j4+3]=255;}
   }
   ctx.putImageData(img,0,0);
   return padCanvas(canvas,20);
+}
+function assessQuality(canvas){
+  var sc=Math.min(1,600/Math.max(canvas.width,canvas.height));
+  var w=Math.max(32,Math.round(canvas.width*sc)),h=Math.max(32,Math.round(canvas.height*sc));
+  var c=document.createElement('canvas');c.width=w;c.height=h;
+  var ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(canvas,0,0,w,h);
+  var d=ctx.getImageData(0,0,w,h).data,gray=new Float32Array(w*h);
+  var sum=0,sumSq=0;
+  for(var i=0,j=0;i<w*h;i++,j+=4){
+    var v=d[j]*0.299+d[j+1]*0.587+d[j+2]*0.114;gray[i]=v;sum+=v;sumSq+=v*v;
+  }
+  var mean=sum/(w*h),contrast=Math.sqrt(Math.max(0,sumSq/(w*h)-mean*mean));
+  var sharp=0,cnt=0;
+  for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){
+    var idx=y*w+x,l=4*gray[idx]-gray[idx-1]-gray[idx+1]-gray[idx-w]-gray[idx+w];
+    sharp+=l*l;cnt++;
+  }
+  sharp=cnt?sharp/cnt:0;
+  var level=(sharp>=350&&contrast>=28)?'good':((sharp>=90&&contrast>=12)?'fair':'poor');
+  return {level:level,sharpness:Math.round(sharp),contrast:Math.round(contrast),width:canvas.width,height:canvas.height};
+}
+function upscaleCanvas(src){
+  var max=Math.max(src.width,src.height);
+  if(max>2200) return null;
+  var factor=Math.min(1.5,3000/max);
+  if(factor<=1.05) return null;
+  var c=document.createElement('canvas');c.width=Math.round(src.width*factor);c.height=Math.round(src.height*factor);
+  var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.imageSmoothingQuality='high';ctx.drawImage(src,0,0,c.width,c.height);
+  return c;
 }
 function estimateSkew(canvas){
   var maxDim=Math.max(canvas.width,canvas.height);
@@ -436,8 +529,7 @@ async function pageToCanvas(page){
 function betterOcr(a,b){
   if(!a||!a.text.trim()) return false;
   if(!b||!b.text.trim()) return true;
-  if(Math.abs(a.confidence-b.confidence)<1.5) return a.text.length>=b.text.length;
-  return a.confidence>b.confidence;
+  return (a.confidence+Math.min(8,a.text.length/25))>(b.confidence+Math.min(8,b.text.length/25));
 }
 async function ocrCanvas(canvas,pageNo){
   var langs=selectedLangs();
@@ -449,30 +541,37 @@ async function ocrCanvas(canvas,pageNo){
     if(ocrStatusFn) ocrStatusFn(null,I.statusDeskew);
     var ds=deskew(canvas);canvas=ds.canvas;skew=ds.skew;
   }
+  var quality=assessQuality(canvas);
   var userPsm=$('afwOcrPsm').value;
-  var passCount=0;
-  async function doPass(prepMode,psm){
+  var passCount=0,best=null;
+  async function doPass(baseCanvas,prepMode,psm){
     passCount++;
     if(passCount>1&&ocrStatusFn) ocrStatusFn(null,I.statusOcrPass.replace('{n}',pageNo).replace('{p}',passCount));
     if(workerPsm!==psm){await worker.setParameters({tessedit_pageseg_mode:psm});workerPsm=psm;}
-    var prepared=preprocess(canvas,prepMode);
+    var prepared=preprocess(baseCanvas,prepMode);
     var res=await worker.recognize(prepared);
     var text=(res.data.text||'').replace(/\f/g,'\n').trim();
     if(langs.some(function(x){return x==='chi_sim'||x==='chi_tra'||x==='jpn';})) text=cleanupCJK(text);
-    return {text:text,confidence:Math.round(res.data.confidence||0)};
+    var cand={text:text,confidence:Math.round(res.data.confidence||0)};
+    if(!best||betterOcr(cand,best)) best=cand;
+    return cand;
   }
-  var best=await doPass(enhanceMode,userPsm);
-  var retry=accMode==='max'||(accMode==='balanced'&&(best.confidence<85||best.text.length<8));
+  await doPass(canvas,enhanceMode,userPsm);
+  var order=['adaptive','auto','sharpen','binarize'].filter(function(m){return m!==enhanceMode;});
+  var retry=accMode!=='fast';
   if(retry){
-    var second=await doPass(enhanceMode==='binarize'?'auto':'binarize',userPsm);
-    if(betterOcr(second,best)) best=second;
-    if(accMode==='max'||best.confidence<72||best.text.length<6){
-      var third=await doPass('auto',userPsm==='3'?'6':(userPsm==='6'?'11':'3'));
-      if(betterOcr(third,best)) best=third;
+    await doPass(canvas,order[0]||'auto',userPsm);
+    if(accMode==='max'||best.confidence<85||best.text.length<8){
+      var altPsm=userPsm==='3'?'6':(userPsm==='6'?'4':'3');
+      await doPass(canvas,order[1]||'sharpen',altPsm);
       if(workerPsm!==userPsm){await worker.setParameters({tessedit_pageseg_mode:userPsm});workerPsm=userPsm;}
+      if((accMode==='max'||best.confidence<68)&&quality.width<=2200){
+        var up=upscaleCanvas(canvas);
+        if(up) await doPass(up,'auto',userPsm);
+      }
     }
   }
-  return {text:best.text,confidence:best.confidence,passes:passCount,skew:+skew.toFixed(1)};
+  return {text:best.text,confidence:best.confidence,passes:passCount,skew:+skew.toFixed(1),quality:quality};
 }
 async function runPdf(file){
   var pdfjs=await window.AFW.loadPdfJs();
@@ -499,7 +598,7 @@ async function runPdf(file){
     var items=mapItems(tc.items,vp.height);
     var info=textInfo(items);
     var useOCR = mode==='ocr' || (mode==='auto' && (info.chars<25 || (info.chars>0 && info.bad/info.chars>0.1)));
-    var method,text,conf,passes=0,skew=0;
+    var method,text,conf,passes=0,skew=0,quality=null;
     if(!useOCR){
       method='text';text=layoutPage(items,vp.height);conf=null;
     }else{
@@ -510,12 +609,13 @@ async function runPdf(file){
       };
       var o=await ocrCanvas(c,n);
       ocrStatusFn=null;
-      method='ocr';text=o.text;conf=o.confidence;passes=o.passes;skew=o.skew;
+      method='ocr';text=o.text;conf=o.confidence;passes=o.passes;skew=o.skew;quality=o.quality;
     }
-    results.push({page:n,width:Math.round(vp.width),height:Math.round(vp.height),method:method,confidence:conf,passes:method==='ocr'?passes:undefined,skew:method==='ocr'?skew:undefined,chars:text.length,text:text,items:method==='text'?items.map(function(it){return {text:it.str,x:+it.x.toFixed(2),y:+it.y.toFixed(2),w:+it.w.toFixed(2),h:+it.h.toFixed(2),fontSize:+it.fs.toFixed(2)};}):undefined});
+    results.push({page:n,width:Math.round(vp.width),height:Math.round(vp.height),method:method,confidence:conf,passes:method==='ocr'?passes:undefined,skew:method==='ocr'?skew:undefined,quality:method==='ocr'?quality:undefined,chars:text.length,text:text,items:method==='text'?items.map(function(it){return {text:it.str,x:+it.x.toFixed(2),y:+it.y.toFixed(2),w:+it.w.toFixed(2),h:+it.h.toFixed(2),fontSize:+it.fs.toFixed(2)};}):undefined});
     totalChars+=text.length;
     if(text.trim()) textParts.push((L==='zh'?'第 '+n+' 页':(L==='ja'?'ページ '+n:'Page '+n))+'\n'+text);
-    var detail=method==='text'?I.textLayer:(I.ocr+(conf!==null?' '+conf+'%':'')+(passes>1?' · '+passes+' '+I.passes:'')+(Math.abs(skew)>=0.4?' · '+I.skew+' '+skew+'°':'')+(conf!==null&&conf<75?' · ⚠ '+I.lowConf:''));
+    var ql=quality?({good:I.qGood,fair:I.qFair,poor:I.qPoor}[quality.level]||''):'';
+    var detail=method==='text'?I.textLayer:(I.ocr+(conf!==null?' '+conf+'%':'')+(passes>1?' · '+passes+' '+I.passes:'')+(Math.abs(skew)>=0.4?' · '+I.skew+' '+skew+'°':'')+(quality?' · '+I.quality+' '+ql:'')+(quality&&quality.level==='poor'?' · ⚠ '+I.lowQ:'')+(conf!==null&&conf<75?' · ⚠ '+I.lowConf:''));
     rows.push('<div>'+pageLabel(n)+' · '+detail+' · '+fmt(text.length)+' '+I.chars+'</div>');
     if(page.cleanup) page.cleanup();
   }
@@ -528,8 +628,9 @@ async function runImage(file){
   ocrStatusFn=function(p,st){setProgress(Math.max(5,p==null?20:p),st||I.statusOcr.replace('{n}',1));};
   var o=await ocrCanvas(c,1);
   ocrStatusFn=null;
-  var detail=I.ocr+' '+o.confidence+'%'+(o.passes>1?' · '+o.passes+' '+I.passes:'')+(Math.abs(o.skew)>=0.4?' · '+I.skew+' '+o.skew+'°':'')+(o.confidence<75?' · ⚠ '+I.lowConf:'');
-  return {pages:[{page:1,width:c.width,height:c.height,method:'ocr',confidence:o.confidence,passes:o.passes,skew:o.skew,chars:o.text.length,text:o.text}],text:o.text,rows:'<div>'+pageLabel(1)+' · '+detail+' · '+fmt(o.text.length)+' '+I.chars+'</div>',totalChars:o.text.length};
+  var ql={good:I.qGood,fair:I.qFair,poor:I.qPoor}[o.quality.level]||'';
+  var detail=I.ocr+' '+o.confidence+'%'+(o.passes>1?' · '+o.passes+' '+I.passes:'')+(Math.abs(o.skew)>=0.4?' · '+I.skew+' '+o.skew+'°':'')+' · '+I.quality+' '+ql+(o.quality.level==='poor'?' · ⚠ '+I.lowQ:'')+(o.confidence<75?' · ⚠ '+I.lowConf:'');
+  return {pages:[{page:1,width:c.width,height:c.height,method:'ocr',confidence:o.confidence,passes:o.passes,skew:o.skew,quality:o.quality,chars:o.text.length,text:o.text}],text:o.text,rows:'<div>'+pageLabel(1)+' · '+detail+' · '+fmt(o.text.length)+' '+I.chars+'</div>',totalChars:o.text.length};
 }
 
 goBtn.addEventListener('click',async function(){

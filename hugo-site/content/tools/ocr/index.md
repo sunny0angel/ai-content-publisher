@@ -2,7 +2,7 @@
 title: "OCR & PDF Text Extractor (Local)"
 date: 2026-12-18
 lastmod: 2026-12-25
-description: "Extract text from PDFs using the real text layer and coordinates, and OCR only scanned pages or images with Tesseract.js. Runs entirely in your browser — nothing is uploaded."
+description: "Extract text from PDFs using the real text layer and coordinates, and OCR only scanned pages or images with Tesseract.js. Best on clear printed text; handwriting and blurry images are not supported."
 tags: [OCR, PDF text extraction, Tesseract.js, pdf.js, scanned PDF, local OCR, privacy]
 categories: ["Tools"]
 draft: false
@@ -21,6 +21,8 @@ faq:
     a: "For text-layer pages it contains every text item with x, y, width, height and font size, plus page dimensions. It is useful for rebuilding layouts, highlighting search hits or debugging PDF text order. OCR pages export their text and confidence instead."
   - q: "Can I rely on OCR or extracted text for contracts or official documents?"
     a: "No tool can guarantee 100% accuracy. Treat the output as a draft and check names, amounts, dates and clauses against the original. For legal, medical or financial decisions, have a qualified person review the document. The tool is provided as-is without warranty, and you are responsible for how the output is used."
+  - q: "What inputs are supported, and what is not supported?"
+    a: "Supported: clear, high-resolution printed text and clean digital text — 300 DPI flatbed scans, PDF exports, high-resolution screenshots, and sharp photos of flat paper with even lighting. Not supported: handwriting and signatures, blurry or low-resolution images, severe perspective or folded pages, heavy shadow or uneven lighting that hides strokes, decorative or ultra-thin fonts, busy backgrounds and complex layouts. Accuracy on unsupported inputs cannot be guaranteed at all."
 related: [pdf-to-jpg, pdf-compress, pdf-info, pdf-merge]
 ---
 
@@ -38,7 +40,7 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - Four OCR languages using the best LSTM models: English, Simplified Chinese, Traditional Chinese, Japanese
 - Auto enhancement (upscale, grayscale, contrast) or Otsu binarization for scans
 - Layout presets: automatic, single block, single line, sparse text
-- Automatic deskew (projection profile) plus accuracy modes: Balanced retries low-confidence pages with binarization; Maximum adds a third layout pass
+- Automatic deskew plus adaptive local-background threshold, unsharp sharpening and accuracy modes: Balanced always runs a second complementary pass and retries low-confidence pages; Maximum adds a third layout pass and, where resolution allows, a higher-resolution pass
 - Export as TXT or as a JSON file with per-item coordinates
 
 ## Good to know
@@ -48,6 +50,14 @@ Most OCR tools run OCR on everything — including PDFs that already contain sel
 - OCR is not perfect: handwriting, decorative fonts, skew, low-resolution scans and multi-column layouts are hard. For a scan, 300 DPI and a straight page matter more than any setting.
 - Password-protected PDFs must be unlocked in a reader first.
 - The coordinates JSON covers text-layer pages. OCR pages export plain text and confidence.
+
+## Supported and unsupported input
+
+**Supported:** clear, high-resolution printed text and clean digital text — 300 DPI flatbed scans, PDF exports, high-resolution screenshots, and sharp photos of flat paper with even lighting.
+
+**Not supported:** handwriting and signatures, blurry or low-resolution images, severe perspective or folded pages, heavy shadow or uneven lighting that hides strokes, decorative or ultra-thin fonts, busy backgrounds and complex layouts. Accuracy on these inputs **cannot be guaranteed at all**.
+
+Even supported input can contain errors. Use the quality badge and confidence score as hints, not proof.
 
 ## Accuracy & responsibility
 
@@ -65,3 +75,4 @@ OCR is probabilistic recognition, not a guarantee. Even a PDF text layer can pro
 - For a screenshot of a single line, choose Single line; for menus or tables with gaps, Sparse text.
 - Select the exact language. Japanese text with only English selected will produce garbage, and the reverse is also true.
 - If a page shows **Low confidence**, try Maximum mode or a different layout preset, then compare against the original.
+- For uneven lighting or shadows, try **Adaptive threshold**; for slightly soft text, **Sharpen** can help. If quality is marked **Low**, the input is outside the supported range — rescan instead of trusting the output.
